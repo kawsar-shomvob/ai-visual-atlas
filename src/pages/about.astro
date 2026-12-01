@@ -1,0 +1,62 @@
+---
+import Base from '../layouts/Base.astro';
+import { sources } from '../data/sources';
+import { resources } from '../data/resources';
+import { labs } from '../data/labs';
+---
+<Base title="About" description="What AI Visual Atlas is, what is linked and what is original, how the index was built, and credits.">
+  <div class="wrap page">
+    <header class="head">
+      <h1>About</h1>
+      <p class="lede">AI Visual Atlas is an index of {sources.length} websites that explain AI and machine learning visually, plus {labs.length} original labs.</p>
+    </header>
+
+    <div class="prose">
+      <h2>What this is</h2>
+      <p>The list of {sources.length} sites comes from a post by jam.with.ai. This atlas breaks each site into its own lessons, so you can search, filter and track progress across all of them in one place. It has {resources.length} entries today.</p>
+
+      <h2>What is linked and what is original</h2>
+      <p>Every entry in the library is a link to the original. This site does not copy the text, images, videos or code of those sites.</p>
+      <p>The {labs.length} labs are original code, written for this atlas. They teach the same core ideas at a smaller scale. For the full experience, use the originals. Each lab links to them.</p>
+
+      <h2>How the index was built</h2>
+      <ul>
+        <li>Lesson lists come from each site’s own navigation, sitemap or course page, checked on 2 December 2026.</li>
+        <li>Summaries are written for this atlas. They do not quote the originals.</li>
+        <li>Video lengths come from YouTube or from the course page. Reading times are estimates from page length at 220 words per minute.</li>
+        <li>Every link was requested once to check that it opens. The check is a script in the repository: <code>npm run links</code>.</li>
+      </ul>
+
+      <h2>Your data</h2>
+      <p>Saved and done marks stay in your browser. Nothing is sent to a server, and the site has no analytics. A video loads from YouTube only when you press play. A site preview loads only when you press Preview here.</p>
+
+      <h2>Credits and licences</h2>
+      <p>Each source belongs to its authors. Where a repository or page states a licence, it is listed here. A blank means no licence was found, so treat the work as all rights reserved.</p>
+      <table class="table">
+        <thead><tr><th>Source</th><th>By</th><th>Licence</th></tr></thead>
+        <tbody>
+          {sources.map((s) => (
+            <tr>
+              <td><a href={`/sources/${s.slug}/`}>{s.name}</a></td>
+              <td>{s.by}</td>
+              <td>{s.license ? <><a href={s.license.url} target="_blank" rel="noopener">{s.license.label}</a> <span class="muted">({s.license.scope.toLowerCase()})</span></> : <span class="muted">Not stated</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>No affiliation</h2>
+      <p>This atlas has no affiliation with the sites it lists. If you own a listed site and want an entry changed or removed, contact the maintainer of this atlas.</p>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--s10) var(--s8); max-width: 820px; }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s10); }
+  .prose { display: grid; gap: var(--s4); }
+  .prose h2 { font-size: 1.75rem; margin-top: var(--s8); }
+  .prose p, .prose li { color: var(--ink-2); max-width: 68ch; }
+  .prose ul { margin: 0; padding-left: var(--s5); display: grid; gap: var(--s2); }
+  .table { margin-top: var(--s2); }
+</style>

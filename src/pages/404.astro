@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="Page not found" description="This page does not exist.">
+  <div class="wrap page">
+    <p class="eyebrow">404</p>
+    <h1>This page is not in the atlas</h1>
+    <p class="lede">The link may be old, or the page may have moved.</p>
+    <div class="row">
+      <a class="btn primary" href="/library/">Browse the library</a>
+      <a class="btn quiet" href="/">Home</a>
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--s20); display: grid; gap: var(--s5); justify-items: start; }
+</style>

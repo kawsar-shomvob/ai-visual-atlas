@@ -129,3 +129,17 @@ export const sources: Source[] = [
 ];
 
 export const sourceBySlug = (slug: string) => sources.find((s) => s.slug === slug);
+
+/** Short, factual notes shown on a source page. */
+export const sourceNotes: Record<string, string> = {
+  'hf-viewer': 'The example models are the ones featured on the home page. The community showcase on the site lists many more.',
+  'llm-viz': 'The walkthrough moves on when you press Space. Its chapters have no separate links, so they appear under Contents.',
+  'embedding-projector': 'The built-in datasets have no separate links, so they appear under Contents.',
+  neuronpedia: 'The platform changes often. This list covers the main tools and the featured releases. The Explorer lists the rest.',
+  'seeing-theory': 'The site is archived for reference. It stays online but no longer receives updates.',
+  'moe-guide': 'The site does not allow embedding, so there is no preview here. Open the original.',
+  'attention-variants': 'The site does not allow embedding, so there is no preview here. Open the original.',
+  'modular-handbook': 'Every page in the handbook sitemap is listed, in chapter order. Reading times are estimates from page length.',
+  'illustrated-transformer': 'The text and images of the original are CC BY-NC-SA 4.0. This atlas links to the article and does not copy it.',
+  'zero-to-hero': 'The course page says more lectures are on the way. Video lengths come from the course page.',
+};

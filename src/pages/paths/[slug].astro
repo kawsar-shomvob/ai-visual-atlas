@@ -1,0 +1,123 @@
+---
+import Base from '../../layouts/Base.astro';
+import { paths } from '../../data/paths';
+import { resourceById } from '../../data/resources';
+import { sourceBySlug } from '../../data/sources';
+import { labBySlug } from '../../data/labs';
+import { formatLabel, formatMinutes } from '../../lib/format';
+
+export function getStaticPaths() {
+  return paths.map((p, i) => ({ params: { slug: p.slug }, props: { path: p, prev: paths[i - 1], next: paths[i + 1] } }));
+}
+const { path: p, prev, next } = Astro.props;
+
+const steps = p.steps.map((s, i) => {
+  const key = s.ref.slice(2);
+  if (s.ref.startsWith('l:')) {
+    const lab = labBySlug(key)!;
+    return { i: i + 1, id: `lab:${key}`, kind: 'Lab', title: lab.title, href: `/labs/${key}/`, external: false, note: s.note, minutes: 0, source: null as string | null, youtube: undefined as string | undefined, isLab: true };
+  }
+  const r = resourceById.get(key)!;
+  return { i: i + 1, id: r.id, kind: formatLabel(r.format), title: r.title, href: r.url, external: true, note: s.note, minutes: r.minutes ?? 0, source: sourceBySlug(r.source)?.name ?? null, youtube: r.youtube, isLab: false };
+});
+const total = steps.reduce((a, s) => a + s.minutes, 0);
+---
+<Base title={p.title} description={p.pitch} active="paths">
+  <div class="wrap page">
+    <p class="back small"><a href="/paths/">← All paths</a></p>
+    <header class="head">
+      <h1>{p.title}</h1>
+      <p class="lede">{p.pitch}</p>
+      <p class="muted small num">{steps.length} steps{total > 0 && <> · {formatMinutes(total)} of video and reading</>} · <span data-progress-text>0 of {steps.length} done</span></p>
+      <div class="bar" role="presentation"><span data-bar></span></div>
+    </header>
+
+    <ol class="steps" data-steps>
+      {steps.map((s) => (
+        <li class="step" data-row data-id={s.id}>
+          <label class="done" title="Mark as done">
+            <input type="checkbox" data-done aria-label={`Mark as done: ${s.title}`} />
+            <span aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="m3.5 8.5 3 3 6-7" /></svg></span>
+          </label>
+          <span class="no num" aria-hidden="true">{String(s.i).padStart(2, '0')}</span>
+          <div class="body">
+            <h3>
+              {s.external ? <a href={s.href} target="_blank" rel="noopener">{s.title}</a> : <a href={s.href}>{s.title}</a>}
+              {s.external && <span class="ext" aria-hidden="true">↗</span>}
+            </h3>
+            <p class="note">{s.note}</p>
+            <p class="meta">
+              <span class={`tag${s.isLab ? ' lab' : ''}`}>{s.kind}</span>
+              {s.minutes > 0 && <span class="num">{formatMinutes(s.minutes)}</span>}
+              {s.source && <span>{s.source}</span>}
+            </p>
+            {s.youtube && (
+              <button class="yt" type="button" data-yt={s.youtube} data-title={s.title}>
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6L13 8z" fill="currentColor" /></svg>
+                <span>Play here</span>
+              </button>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <nav class="pager" aria-label="Neighbouring paths">
+      {prev ? <a href={`/paths/${prev.slug}/`}><span class="small muted">← Previous path</span><span>{prev.title}</span></a> : <span></span>}
+      {next ? <a class="r" href={`/paths/${next.slug}/`}><span class="small muted">Next path →</span><span>{next.title}</span></a> : <span></span>}
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { bindRows, getSet } from '../../lib/progress';
+  import { initEmbeds } from '../../lib/embed';
+  bindRows();
+  initEmbeds();
+  const rows = [...document.querySelectorAll<HTMLElement>('[data-steps] [data-row]')];
+  function paint() {
+    const done = getSet('done');
+    const n = rows.filter((r) => done.has(r.dataset.id ?? '')).length;
+    const txt = document.querySelector('[data-progress-text]');
+    if (txt) txt.textContent = `${n} of ${rows.length} done`;
+    const bar = document.querySelector<HTMLElement>('[data-bar]');
+    if (bar) bar.style.width = `${(n / Math.max(1, rows.length)) * 100}%`;
+  }
+  paint();
+  window.addEventListener('atlas:progress', paint);
+  window.addEventListener('storage', paint);
+</script>
+
+<style>
+  .page { padding-block: var(--s8) var(--s8); max-width: 860px; }
+  .back { margin-bottom: var(--s8); }
+  .back a { color: var(--ink-3); }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s8); }
+  .bar { height: 4px; border-radius: 2px; background: var(--rule); overflow: hidden; }
+  .bar span { display: block; height: 100%; width: 0; background: var(--ink); }
+  .steps { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+  .step { display: grid; grid-template-columns: 24px 32px minmax(0, 1fr); gap: var(--s3); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); align-items: start; }
+  .step[data-done="true"] h3 a { color: var(--ink-3); }
+  .no { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-3); padding-top: 3px; }
+  .done { position: relative; width: 20px; height: 20px; margin-top: 2px; cursor: pointer; }
+  .done input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .done span { position: absolute; inset: 0; border: 1px solid var(--rule-strong); border-radius: 6px; display: grid; place-items: center; color: transparent; background: var(--surface); transition: background-color var(--t-fast) var(--ease); }
+  .done span svg { width: 14px; height: 14px; }
+  .done input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .done input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+  h3 { font-size: 1.125rem; font-weight: 500; line-height: 1.35; }
+  h3 a { text-decoration: none; }
+  h3 a:hover { text-decoration: underline; text-decoration-color: var(--rule-strong); }
+  .ext { color: var(--ink-3); font-size: 0.875rem; margin-left: var(--s1); }
+  .note { color: var(--ink-2); margin-top: var(--s1); max-width: 62ch; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); align-items: center; margin-top: var(--s2); font-size: 0.8125rem; color: var(--ink-3); }
+  .tag.lab { background: var(--accent-soft); color: var(--accent); }
+  .yt { display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s3); min-height: 36px; padding: 0 var(--s4); border: 1px solid var(--rule-strong); border-radius: var(--r-control); background: var(--surface); cursor: pointer; font-size: 0.875rem; }
+  .yt:hover { background: var(--hover); }
+  .yt svg { width: 14px; height: 14px; }
+  .step :global(iframe) { width: 100%; max-width: 640px; aspect-ratio: 16 / 9; border: 0; border-radius: var(--r-card); margin-top: var(--s3); background: var(--sunken); }
+  .pager { display: flex; justify-content: space-between; gap: var(--s6); margin-top: var(--s12); padding-top: var(--s6); border-top: 1px solid var(--rule); }
+  .pager a { display: grid; gap: 2px; text-decoration: none; }
+  .pager a:hover span:last-child { text-decoration: underline; }
+  .pager .r { text-align: right; }
+</style>

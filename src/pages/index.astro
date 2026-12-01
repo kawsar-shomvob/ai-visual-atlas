@@ -1,6 +1,125 @@
 ---
 import Base from '../layouts/Base.astro';
+import TokenPlate from '../components/TokenPlate.astro';
+import SourcesTable from '../components/SourcesTable.astro';
+import { sources } from '../data/sources';
+import { resources, resourceById } from '../data/resources';
+import { paths } from '../data/paths';
+import { labs } from '../data/labs';
+import { formatMinutes } from '../lib/format';
+
+const nLessons = resources.length;
+const pathInfo = paths.map((p, i) => {
+  const ids = p.steps.map((s) => (s.ref.startsWith('l:') ? `lab:${s.ref.slice(2)}` : s.ref.slice(2)));
+  const minutes = p.steps.reduce((a, s) => a + (s.ref.startsWith('r:') ? resourceById.get(s.ref.slice(2))?.minutes ?? 0 : 0), 0);
+  return { ...p, n: i + 1, ids, minutes };
+});
 ---
 <Base active="home">
-  <div class="wrap section"><h1>AI Visual Atlas</h1></div>
+  <section class="hero wrap">
+    <div class="copy">
+      <p class="eyebrow num">{sources.length} sources · {nLessons} lessons · {labs.length} labs</p>
+      <h1>Learn how AI works by looking at it</h1>
+      <p class="lede">One index of the best visual guides to AI and machine learning, listed lesson by lesson. {labs.length} hands-on labs let you try the ideas in this tab.</p>
+      <div class="row">
+        <a class="btn primary" href="/library/">Browse the library</a>
+        <a class="btn quiet" href="/paths/">Start with a path →</a>
+      </div>
+    </div>
+    <TokenPlate />
+  </section>
+
+  <section class="section wrap" aria-labelledby="paths-h">
+    <div class="section-head">
+      <h2 id="paths-h">Start with a path</h2>
+      <p class="muted">Each path is an ordered route through the library and the labs.</p>
+    </div>
+    <ol class="paths">
+      {pathInfo.map((p) => (
+        <li>
+          <a class="path" href={`/paths/${p.slug}/`} data-path data-steps={p.ids.join(' ')}>
+            <span class="n num" aria-hidden="true">{String(p.n).padStart(2, '0')}</span>
+            <span class="t"><strong>{p.title}</strong><span class="muted">{p.pitch}</span></span>
+            <span class="m small muted num">
+              <span>{p.steps.length} steps{p.minutes > 0 && <> · {formatMinutes(p.minutes)} of video and reading</>}</span>
+              <span class="prog" data-progress hidden></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="sources-h">
+    <div class="section-head">
+      <h2 id="sources-h">The {sources.length} sources</h2>
+      <a class="small" href="/sources/">Open the full list</a>
+    </div>
+    <SourcesTable />
+  </section>
+
+  <section class="section wrap" aria-labelledby="labs-h">
+    <div class="section-head">
+      <h2 id="labs-h">{labs.length} labs, original code</h2>
+      <p class="muted">Each lab re-creates the core idea of a source. The originals go further, and every lab links to them.</p>
+    </div>
+    <ul class="labs">
+      {labs.map((l) => (
+        <li>
+          <a href={`/labs/${l.slug}/`}>
+            <strong>{l.title}</strong>
+            <span class="muted">{l.tagline}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
 </Base>
+
+<script>
+  import { initTokenPlate } from '../lib/hero-tokens';
+  import { getSet } from '../lib/progress';
+  initTokenPlate();
+
+  function paintProgress() {
+    const done = getSet('done');
+    document.querySelectorAll<HTMLElement>('[data-path]').forEach((a) => {
+      const ids = (a.dataset.steps ?? '').split(' ').filter(Boolean);
+      const n = ids.filter((id) => done.has(id)).length;
+      const el = a.querySelector<HTMLElement>('[data-progress]');
+      if (!el) return;
+      el.hidden = n === 0;
+      el.textContent = `${n} of ${ids.length} done`;
+    });
+  }
+  paintProgress();
+  window.addEventListener('atlas:progress', paintProgress);
+  window.addEventListener('storage', paintProgress);
+</script>
+
+<style>
+  .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--s12); align-items: center; padding-block: var(--s16) var(--s12); min-height: min(640px, calc(100dvh - 56px)); }
+  .copy { display: grid; gap: var(--s5); justify-items: start; }
+  .copy h1 { max-width: 14ch; }
+  .copy .row { margin-top: var(--s2); gap: var(--s4); }
+  .paths { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+  .path { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 260px); gap: var(--s4); padding: var(--s4) 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
+  .path:hover { background: var(--hover); }
+  .path:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .path .n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent); padding-top: 3px; }
+  .path .t { display: grid; gap: 2px; }
+  .path strong { font-weight: 500; font-size: 1.125rem; }
+  .path .m { display: grid; gap: 2px; align-content: start; text-align: right; padding-top: 3px; }
+  .prog { color: var(--ink); }
+  .labs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s10); }
+  .labs a { display: grid; gap: 2px; padding: var(--s4) 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .labs a:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .labs strong { font-weight: 500; font-size: 1.0625rem; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s8); padding-block: var(--s10) var(--s8); min-height: 0; }
+    .copy h1 { max-width: 18ch; }
+    .path { grid-template-columns: 40px minmax(0, 1fr); }
+    .path .m { grid-column: 2; text-align: left; }
+    .labs { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

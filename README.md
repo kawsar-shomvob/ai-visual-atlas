@@ -1,0 +1,53 @@
+# AI Visual Atlas
+
+An index of 16 websites that explain AI and machine learning visually, broken down lesson by lesson, plus original interactive labs that re-create the core ideas in the browser.
+
+- **Library**: every lesson, video, tool and article from the 16 sources, with topic, format and level filters. Saved and done marks stay in your browser.
+- **Paths**: ordered routes through the library and the labs.
+- **Labs**: original code, not copies. Tokenizer, neural network playground, backprop, attention, sampling, mixture of experts, model viewer, embedding projector, probability, feature lookup.
+
+Every library entry links to the original. The site copies no text, images, videos or code from the sources.
+
+## Stack
+
+Astro 5 (static output), TypeScript, vanilla DOM, self-hosted fonts. No UI framework, no analytics, no runtime server.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on port 4321 |
+| `npm run build` | Static build into `dist/` |
+| `npm run check` | Type check (`astro check`) |
+| `npm test` | Unit tests (Vitest): lab logic and catalog integrity |
+| `npm run links` | Request every outgoing URL and write `docs/link-report.json` |
+
+## Layout
+
+```
+src/data/            sources, resources, topics, paths, labs (the catalog)
+src/pages/           routes: home, library, sources/[slug], paths/[slug], labs/*, about
+src/labs/<slug>/     lab logic (pure, tested) and DOM code
+src/components/      ResourceRow, SourcesTable, TokenPlate, header and footer
+src/styles/          design tokens and shared component classes
+docs/LAB_CONTRACT.md rules for adding a lab
+scripts/             link checker and data scripts for labs
+```
+
+## Add or change a resource
+
+Edit the files in `src/data/resources/`. The build fails on a duplicate ID, an unknown source, a bad URL or an empty summary. Write summaries in your own words. Run `npm run links` after a change.
+
+## Add a lab
+
+Follow `docs/LAB_CONTRACT.md`. Register the lab in `src/data/labs.ts` and add its page under `src/pages/labs/`.
+
+## Deploy
+
+Vercel detects Astro and serves `dist/`. Headers and caching are in `vercel.json`.
+
+```
+npm i -g vercel
+vercel login
+vercel --prod
+```

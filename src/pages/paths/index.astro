@@ -1,0 +1,67 @@
+---
+import Base from '../../layouts/Base.astro';
+import { paths } from '../../data/paths';
+import { resourceById } from '../../data/resources';
+import { formatMinutes } from '../../lib/format';
+
+const info = paths.map((p, i) => {
+  const ids = p.steps.map((s) => (s.ref.startsWith('l:') ? `lab:${s.ref.slice(2)}` : s.ref.slice(2)));
+  const minutes = p.steps.reduce((a, s) => a + (s.ref.startsWith('r:') ? resourceById.get(s.ref.slice(2))?.minutes ?? 0 : 0), 0);
+  const labsN = p.steps.filter((s) => s.ref.startsWith('l:')).length;
+  return { ...p, n: i + 1, ids, minutes, labsN };
+});
+---
+<Base title="Paths" description="Seven ordered routes through the library and the labs, from neural network basics to serving LLMs." active="paths">
+  <div class="wrap page">
+    <header class="head">
+      <h1>Paths</h1>
+      <p class="lede">A path is an ordered route through the library and the labs. Each step says why it is there. Tick steps as you finish them.</p>
+    </header>
+    <ol class="paths">
+      {info.map((p) => (
+        <li>
+          <a class="path" href={`/paths/${p.slug}/`} data-path data-steps={p.ids.join(' ')}>
+            <span class="n num" aria-hidden="true">{String(p.n).padStart(2, '0')}</span>
+            <span class="t"><strong>{p.title}</strong><span class="muted">{p.pitch}</span></span>
+            <span class="m small muted num">
+              <span>{p.steps.length} steps{p.labsN > 0 && <> · {p.labsN} {p.labsN === 1 ? 'lab' : 'labs'}</>}{p.minutes > 0 && <> · {formatMinutes(p.minutes)} of video and reading</>}</span>
+              <span class="prog" data-progress hidden></span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<script>
+  import { getSet } from '../../lib/progress';
+  function paint() {
+    const done = getSet('done');
+    document.querySelectorAll<HTMLElement>('[data-path]').forEach((a) => {
+      const ids = (a.dataset.steps ?? '').split(' ').filter(Boolean);
+      const n = ids.filter((id) => done.has(id)).length;
+      const el = a.querySelector<HTMLElement>('[data-progress]');
+      if (!el) return;
+      el.hidden = n === 0;
+      el.textContent = `${n} of ${ids.length} done`;
+    });
+  }
+  paint();
+  window.addEventListener('storage', paint);
+</script>
+
+<style>
+  .page { padding-block: var(--s10) var(--s8); }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s10); }
+  .paths { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+  .path { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 300px); gap: var(--s4); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
+  .path:hover { background: var(--hover); }
+  .path:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent); padding-top: 4px; }
+  .t { display: grid; gap: 2px; }
+  .t strong { font-weight: 500; font-size: 1.25rem; font-family: var(--font-display); letter-spacing: -0.01em; }
+  .m { display: grid; gap: 2px; align-content: start; text-align: right; padding-top: 4px; }
+  .prog { color: var(--ink); }
+  @media (max-width: 800px) { .path { grid-template-columns: 40px minmax(0, 1fr); } .m { grid-column: 2; text-align: left; } }
+</style>

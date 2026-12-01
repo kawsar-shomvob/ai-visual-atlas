@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import SourcesTable from '../../components/SourcesTable.astro';
+import { resources } from '../../data/resources';
+---
+<Base title="Sources" description={`The 16 visual AI and ML explainers in this atlas, with ${resources.length} lessons indexed.`} active="library">
+  <div class="wrap page">
+    <header class="head">
+      <h1>Sources</h1>
+      <p class="lede">The 16 sites, numbered in the order of the original list. Open one to see every lesson it holds.</p>
+    </header>
+    <SourcesTable />
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--s10) var(--s8); }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s8); }
+</style>

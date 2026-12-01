@@ -31,6 +31,12 @@ export interface Source {
   embed: boolean;
 }
 
+export interface Part {
+  title: string;
+  /** Deep link into the page when the section has a verified anchor. */
+  url?: string;
+}
+
 export interface Resource {
   id: string;
   source: string;
@@ -48,6 +54,8 @@ export interface Resource {
   youtube?: string;
   /** Chapter or section label inside the source, for grouping. */
   group?: string;
+  /** Outline of the page: sections, chapters or datasets. */
+  parts?: Part[];
 }
 
 export interface Lab {

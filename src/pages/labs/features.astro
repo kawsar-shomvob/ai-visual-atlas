@@ -1,0 +1,65 @@
+---
+import Lab from '../../layouts/Lab.astro';
+---
+<Lab slug="features">
+  <div class="lab-grid">
+    <form class="panel ctl" data-form>
+      <p class="panel-title">Feature</p>
+      <div class="stack">
+        <p class="small muted">GPT-2 small, residual-stream sparse autoencoders (24,576 features per layer).</p>
+        <div class="field"><label for="layer">Layer</label><select id="layer" data-layer></select></div>
+        <div class="field"><label for="idx">Feature number</label><input id="idx" type="number" min="0" step="1" inputmode="numeric" data-index /></div>
+        <div class="row">
+          <button class="btn primary" type="submit">Look up</button>
+          <button class="btn" type="button" data-random>Random feature</button>
+        </div>
+        <p class="small muted status" data-status role="status" aria-live="polite"></p>
+        <div class="chips" data-presets aria-label="Examples"></div>
+      </div>
+    </form>
+
+    <div class="stack out">
+      <div class="panel empty" data-empty><p class="muted">Looking up a feature…</p></div>
+      <div class="stack" data-out hidden></div>
+    </div>
+  </div>
+
+  <Fragment slot="notes">
+    <p>A sparse autoencoder (SAE) rewrites the activations inside a model as a sum of many features. Each feature fires on few tokens, so it is easier to describe than a raw neuron.</p>
+    <p>This lab asks the public Neuronpedia API for one feature at a time, straight from your browser. It sends no data about you. Neuronpedia shows only features from SAEs trained by others, here the GPT-2 small residual-stream set.</p>
+    <p>The description comes from automated interpretability: a language model reads the top examples and writes a guess. Check each description against the examples before you trust it.</p>
+    <p>“Promotes” and “suppresses” list the output tokens whose scores rise or fall most when the feature is on. They show the feature’s direct effect on the next token.</p>
+  </Fragment>
+</Lab>
+
+<script>
+  import { init } from '../../labs/features/main';
+  init();
+</script>
+
+<style>
+  .ctl { min-width: 0; }
+  .status { min-height: 1.4em; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .chips :global(.count) { font-size: 0.6875rem; }
+  .empty { min-height: 160px; display: grid; place-items: center; }
+  .out :global(.head) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3) var(--s6); margin-bottom: var(--s4); }
+  .out :global(.head .btn) { align-self: start; }
+  .out :global(.desc) { font-family: var(--font-ui); font-size: 1.375rem; font-weight: 500; letter-spacing: 0; line-height: 1.3; margin: var(--s1) 0 var(--s2); max-width: 40ch; }
+  .out :global(.figs) { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s10); margin: 0; }
+  .out :global(.figs dt) { font-size: 0.8125rem; color: var(--ink-3); }
+  .out :global(.figs dd) { margin: 0; }
+  .out :global(.big) { font-size: 1.625rem; font-weight: 500; }
+  .out :global(.fig) { margin-bottom: var(--s3); }
+  .out :global(.ex) { list-style: none; margin: 0; padding: 0; display: grid; }
+  .out :global(.ex li) { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+  .out :global(.ex .val) { color: var(--ink-3); font-size: 0.8125rem; text-align: right; }
+  .out :global(.txt) { font-family: var(--font-mono); font-size: 0.875rem; line-height: 1.8; white-space: pre-wrap; word-break: break-word; }
+  .out :global(.t) { background: color-mix(in srgb, var(--pos) calc(var(--a) * 55%), transparent); border-radius: 3px; }
+  .out :global(.t.peak) { outline: 1.5px solid var(--ink); outline-offset: 1px; }
+  .out :global(.two) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); }
+  .out :global(.two h3) { margin-bottom: var(--s2); color: var(--ink-2); font-weight: 500; }
+  .out :global(.toks) { display: flex; flex-wrap: wrap; gap: var(--s1); }
+  .out :global(.tok) { font-family: var(--font-mono); font-size: 0.8125rem; padding: 1px var(--s2); border: 1px solid var(--rule-strong); border-radius: 4px; white-space: pre; }
+  @media (max-width: 640px) { .out :global(.two) { grid-template-columns: minmax(0, 1fr); } }
+</style>

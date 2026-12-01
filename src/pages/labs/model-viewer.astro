@@ -1,0 +1,123 @@
+---
+import Lab from '../../layouts/Lab.astro';
+---
+<Lab slug="model-viewer">
+  <div class="lab-grid">
+    <div class="stack ctl">
+      <form class="panel" data-form>
+        <p class="panel-title">Model</p>
+        <div class="field">
+          <label for="mid">Hugging Face ID or link</label>
+          <input id="mid" type="text" data-id value="Qwen/Qwen3-0.6B" spellcheck="false" autocomplete="off" />
+        </div>
+        <div class="row" style="margin-top: var(--s3)">
+          <button class="btn primary" type="submit">Load config</button>
+        </div>
+        <p class="small muted status" data-status role="status" aria-live="polite">Pick a preset or paste an ID.</p>
+        <div class="chips" data-presets aria-label="Presets"></div>
+        <details class="paste">
+          <summary>Gated, private or offline? Paste config.json</summary>
+          <textarea data-paste rows="6" spellcheck="false" aria-label="config.json text" placeholder='{"hidden_size": 4096, ...}'></textarea>
+          <button class="btn sm" type="button" data-parse>Use this config</button>
+        </details>
+      </form>
+
+      <div class="panel">
+        <p class="panel-title">Memory what-if</p>
+        <div class="stack">
+          <div class="field"><span><label for="ctx">Context length</label> <output class="val" data-ctx-out>8K</output></span><input id="ctx" type="range" min="0" step="1" data-ctx /></div>
+          <div class="field"><span><label for="batch">Sequences at once</label> <output class="val" data-batch-out>1</output></span><input id="batch" type="range" min="0" step="1" data-batch /></div>
+          <div class="field"><label for="wd">Weights stored as</label><select id="wd" data-wdtype></select></div>
+          <div class="field"><label for="kd">KV cache stored as</label><select id="kd" data-kvdtype></select></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stack out">
+      <div class="panel empty" data-empty>
+        <p class="muted">Load a model to see its architecture, parameter count and KV-cache cost. The config comes straight from Hugging Face to your browser.</p>
+      </div>
+      <div class="stack" data-out hidden>
+        <section class="panel" data-summary aria-label="Summary"></section>
+        <section class="panel" data-arch aria-label="Architecture"></section>
+        <section class="panel" data-strip aria-label="Layer pattern"></section>
+        <section class="panel" data-params aria-label="Parameters"></section>
+        <section class="panel" data-memory aria-label="Memory"></section>
+      </div>
+    </div>
+  </div>
+
+  <Fragment slot="notes">
+    <p>The viewer fetches <code>config.json</code> from Hugging Face in your browser. Nothing goes through this site.</p>
+    <p>It computes parameter counts from the shapes in the config. It ignores norm and bias terms, so counts are within about 1% for common models. The tests check seven real configs against published sizes, including GPT-2 (124M), Mistral 7B (7.24B), DeepSeek-V3 (671B total, 37B active) and gpt-oss-20b (21B total, 3.6B active).</p>
+    <p>Active parameters are the ones one token passes through: attention, the experts it is routed to, and the output head. The input embedding is a table lookup, so it is not counted.</p>
+    <p>The KV cache stores the keys and values of every earlier token in every layer. Grouped-query attention (GQA) shares each key and value across several query heads. Multi-head latent attention (MLA) stores one small latent per token. A sliding window stops the cache from growing past the window.</p>
+    <p>Gated models such as Llama and Gemma answer a browser with an error. Open the model on Hugging Face, copy <code>config.json</code> and paste it into the box.</p>
+  </Fragment>
+</Lab>
+
+<script>
+  import { init } from '../../labs/model-viewer/main';
+  init();
+</script>
+
+<style>
+  .ctl, .out { min-width: 0; }
+  .status { margin-top: var(--s3); min-height: 1.4em; }
+  .chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .chips :global(.chip) { font-family: var(--font-mono); font-size: 0.75rem; }
+  .paste { margin-top: var(--s4); font-size: 0.875rem; }
+  .paste summary { cursor: pointer; color: var(--ink-2); }
+  .paste textarea { margin: var(--s3) 0; font-family: var(--font-mono); font-size: 0.75rem; }
+  .empty { min-height: 160px; display: grid; place-items: center; text-align: center; }
+  :global(.mid) { font-family: var(--font-mono); font-size: 1.25rem; font-weight: 500; letter-spacing: 0; word-break: break-all; }
+  :global(.sum-head) { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3) var(--s6); margin-bottom: var(--s4); }
+  :global(.tags) { display: flex; flex-wrap: wrap; gap: var(--s1); align-content: flex-start; }
+  :global(.figs) { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--s4); margin: 0 0 var(--s3); }
+  :global(.figs dt) { font-size: 0.8125rem; color: var(--ink-3); }
+  :global(.figs dd) { margin: 0; }
+  :global(.big) { font-size: 1.625rem; font-weight: 500; line-height: 1.2; }
+  :global(.warn) { color: var(--warn); }
+  :global(.stackviz) { list-style: none; margin: var(--s3) 0 0; padding: 0; display: grid; gap: var(--s2); }
+  :global(.blk) { display: grid; gap: 2px; padding: var(--s3) var(--s4); border: 1px solid var(--rule-strong); border-radius: var(--r-control); background: var(--surface); font-weight: 500; }
+  :global(.blk.thin) { padding: var(--s1) var(--s4); font-weight: 400; color: var(--ink-3); font-size: 0.8125rem; border-style: dashed; }
+  :global(.blk.key) { background: var(--sunken); }
+  :global(.blk .d) { font-weight: 400; font-size: 0.8125rem; color: var(--ink-2); font-family: var(--font-mono); }
+  :global(.rep) { position: relative; padding: var(--s3); border: 1px solid var(--ink-3); border-radius: var(--r-card); }
+  :global(.rep ul) { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+  :global(.rep-label) { position: absolute; top: -10px; right: var(--s4); background: var(--surface); padding: 0 var(--s2); font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-2); }
+  :global(.strip) { display: flex; flex-wrap: wrap; gap: 2px; margin-top: var(--s3); }
+  :global(.strip .cell) { display: grid; gap: 1px; width: 10px; }
+  :global(.strip .cell i), :global(.legend i.a), :global(.legend i.m) { display: block; height: 8px; border-radius: 2px; }
+  :global(.legend i.a), :global(.legend i.m) { display: inline-block; width: 14px; margin-right: var(--s1); vertical-align: middle; }
+  :global(i.a.full) { background: var(--ink); }
+  :global(i.a.sliding) { background: var(--c3); }
+  :global(i.m.dense) { background: var(--c1); }
+  :global(i.m.moe) { background: var(--c2); }
+  :global(.legend) { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin-top: var(--s3); }
+  :global(.pbar) { display: flex; height: 16px; border-radius: 4px; overflow: hidden; gap: 2px; margin: var(--s3) 0 var(--s4); }
+  :global(.pbar span) { display: block; height: 100%; }
+  :global(.seg-embed) { background: var(--c6); }
+  :global(.seg-attn) { background: var(--ink); }
+  :global(.seg-dense) { background: var(--c1); }
+  :global(.seg-moe) { background: var(--c2); }
+  :global(.seg-head) { background: var(--c4); }
+  :global(i.sw) { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: var(--s2); }
+  :global(tr.total td) { font-weight: 500; border-top: 1px solid var(--rule-strong); }
+  :global(.panel .fig) { margin-top: var(--s4); }
+  :global(.panel > .fig:first-child) { margin-top: 0; }
+  :global(.chart svg) { display: block; }
+  :global(.chart .grid) { stroke: var(--rule); stroke-width: 1; }
+  :global(.chart .ax) { fill: var(--ink-3); font: 11px var(--font-mono); }
+  :global(.chart .line) { fill: none; stroke-width: 2; }
+  :global(.chart .actual) { stroke: var(--ink); }
+  :global(.chart .mha) { stroke: var(--neg); stroke-dasharray: 5 4; }
+  :global(.chart .maxpos) { stroke: var(--ink-3); stroke-dasharray: 2 4; }
+  :global(.chart .dot) { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  :global(.legend i.ln) { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); vertical-align: middle; margin-right: var(--s1); }
+  :global(.legend i.ln.mha) { border-top: 2px dashed var(--neg); }
+  :global(.legend i.dotkey) { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: var(--s1); }
+  :global(.fits) { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); }
+  :global(.tag.fit) { background: var(--pos-soft); color: var(--ink); }
+  :global(.tag.nofit) { background: transparent; border: 1px solid var(--rule); color: var(--ink-3); }
+</style>

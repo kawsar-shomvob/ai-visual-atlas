@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import ResourceRow from '../../components/ResourceRow.astro';
+import { sources, sourceNotes } from '../../data/sources';
+import { resourcesOf } from '../../data/resources';
+import { labs } from '../../data/labs';
+import { topics, formats } from '../../data/topics';
+import { formatMinutes } from '../../lib/format';
+import type { Resource } from '../../data/types';
+
+export function getStaticPaths() {
+  return sources.map((s, i) => ({ params: { slug: s.slug }, props: { source: s, prev: sources[i - 1], next: sources[i + 1] } }));
+}
+const { source: s, prev, next } = Astro.props;
+const items = resourcesOf(s.slug);
+
+const groups: { name: string | null; items: Resource[] }[] = [];
+for (const r of items) {
+  const last = groups.at(-1);
+  if (last && last.name === (r.group ?? null)) last.items.push(r);
+  else groups.push({ name: r.group ?? null, items: [r] });
+}
+const relatedLabs = labs.filter((l) => l.inspiredBy.includes(s.slug));
+const formatsHere = [...new Set(items.map((r) => r.format))];
+const videoMin = items.filter((r) => r.format === 'video').reduce((a, r) => a + (r.minutes ?? 0), 0);
+const note = sourceNotes[s.slug];
+const plate = String(s.n).padStart(2, '0');
+---
+<Base title={s.name} description={`${s.blurb} ${items.length} resources indexed.`} active="library">
+  <div class="wrap src">
+    <p class="back small"><a href="/sources/">← All 16 sources</a></p>
+
+    <header class="head">
+      <p class="eyebrow"><span class="plate num">{plate}</span> / 16</p>
+      <h1>{s.name}</h1>
+      <p class="by muted">{s.by}</p>
+      <p class="lede">{s.blurb}</p>
+      <div class="row actions">
+        <a class="btn primary" href={s.url} target="_blank" rel="noopener">Open original ↗</a>
+        {s.embed && (
+          <button class="btn" type="button" data-preview-url={s.url} data-preview-target="#preview" data-preview-title={s.name} aria-expanded="false" aria-controls="preview">Preview here</button>
+        )}
+        {s.repo && <a class="btn quiet" href={s.repo} target="_blank" rel="noopener">Source code ↗</a>}
+      </div>
+    </header>
+
+    {s.embed && (
+      <div class="preview" id="preview" hidden>
+        <p class="small muted">This is the original site, shown inside a sandbox. A page can look different when framed. If it looks wrong, <a href={s.url} target="_blank" rel="noopener">open it in a new tab</a>.</p>
+        <div class="frame" data-frame-host></div>
+      </div>
+    )}
+
+    <dl class="facts">
+      <div><dt>What you learn</dt><dd>{s.covers}</dd></div>
+      <div><dt>Topics</dt><dd class="tags">{s.topics.map((t) => <a class="tag" href={`/library/?topic=${t}`}>{topics[t].label}</a>)}</dd></div>
+      <div><dt>In this atlas</dt><dd><span class="num">{items.length}</span> {items.length === 1 ? 'resource' : 'resources'}{videoMin > 0 && <> · <span class="num">{formatMinutes(videoMin)}</span> of video</>} · {formatsHere.map((f) => formats[f]).join(', ')}</dd></div>
+      {s.license && <div><dt>Licence</dt><dd>{s.license.url ? <a href={s.license.url} target="_blank" rel="noopener">{s.license.label}</a> : s.license.label} <span class="muted">({s.license.scope.toLowerCase()})</span></dd></div>}
+      {note && <div><dt>Good to know</dt><dd>{note}</dd></div>}
+    </dl>
+
+    {relatedLabs.length > 0 && (
+      <section class="labs" aria-labelledby="labs-h">
+        <h2 id="labs-h">Try it in a lab</h2>
+        <ul>
+          {relatedLabs.map((l) => (
+            <li><a href={`/labs/${l.slug}/`}>{l.title}</a> <span class="muted">· {l.tagline}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="all" aria-labelledby="all-h">
+      <h2 id="all-h">Everything in this source</h2>
+      {groups.map((g) => (
+        <div class="grp">
+          {g.name && <h3 class="grp-name">{g.name}</h3>}
+          <ol class="list">
+            {g.items.map((r) => <ResourceRow r={r} playHere />)}
+          </ol>
+        </div>
+      ))}
+    </section>
+
+    <nav class="pager" aria-label="Neighbouring sources">
+      {prev ? <a href={`/sources/${prev.slug}/`}><span class="small muted">← {String(prev.n).padStart(2, '0')}</span><span>{prev.name}</span></a> : <span></span>}
+      {next ? <a class="r" href={`/sources/${next.slug}/`}><span class="small muted">{String(next.n).padStart(2, '0')} →</span><span>{next.name}</span></a> : <span></span>}
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { bindRows } from '../../lib/progress';
+  import { initEmbeds } from '../../lib/embed';
+  bindRows();
+  initEmbeds();
+</script>
+
+<style>
+  .src { padding-block: var(--s8) var(--s8); max-width: 960px; }
+  .back { margin-bottom: var(--s8); }
+  .back a { color: var(--ink-3); }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s8); }
+  .plate { color: var(--accent); }
+  .by { font-size: 1rem; }
+  .actions { margin-top: var(--s3); }
+  .preview { margin-bottom: var(--s8); display: grid; gap: var(--s3); }
+  .preview :global(iframe) { width: 100%; height: min(78dvh, 760px); border: 1px solid var(--rule-strong); border-radius: var(--r-card); background: var(--surface); }
+  .facts { display: grid; margin: 0 0 var(--s10); border-top: 1px solid var(--rule); }
+  .facts > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--ink-3); font-size: 0.875rem; }
+  .facts dd { margin: 0; }
+  .tags { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .tags a { text-decoration: none; }
+  .tags a:hover { background: var(--hover); }
+  .labs { margin-bottom: var(--s10); }
+  .labs h2, .all h2 { font-size: 1.75rem; margin-bottom: var(--s4); }
+  .labs ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .grp { margin-bottom: var(--s6); }
+  .grp-name { font-size: 0.875rem; font-weight: 500; color: var(--ink-2); padding: var(--s3) 0 var(--s1); border-bottom: 1px solid var(--rule-strong); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .pager { display: flex; justify-content: space-between; gap: var(--s6); margin-top: var(--s12); padding-top: var(--s6); border-top: 1px solid var(--rule); }
+  .pager a { display: grid; gap: 2px; text-decoration: none; }
+  .pager a:hover span:last-child { text-decoration: underline; }
+  .pager .r { text-align: right; }
+  @media (max-width: 640px) { .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--s1); } }
+</style>
