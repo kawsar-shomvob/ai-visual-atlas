@@ -1,0 +1,319 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import { DATASETS, FEATURES, PRESETS } from '../../labs/playground/logic';
+
+const speeds = [
+  { v: 1, label: 'Slow' },
+  { v: 3, label: 'Normal' },
+  { v: 12, label: 'Fast' },
+];
+const activations = [
+  { v: 'tanh', label: 'tanh' },
+  { v: 'relu', label: 'ReLU' },
+  { v: 'sigmoid', label: 'sigmoid' },
+  { v: 'linear', label: 'linear' },
+];
+const regularisers = [
+  { v: 'none', label: 'None' },
+  { v: 'l1', label: 'L1' },
+  { v: 'l2', label: 'L2' },
+];
+const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
+---
+<Lab slug="playground">
+  <div class="pg" id="pg">
+    <noscript><p class="callout">This lab trains a network in your browser, so it needs JavaScript.</p></noscript>
+
+    <div class="pg-bar panel">
+      <div class="pg-transport" role="group" aria-label="Training controls">
+        <button class="btn primary" type="button" id="pg-play">
+          <span class="pg-ico" data-play-icon><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg></span>
+          <span class="pg-ico" data-pause-icon hidden><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M3.5 2.5h3.2v11H3.5zM9.3 2.5h3.2v11H9.3z" /></svg></span>
+          <span data-label>Play</span>
+        </button>
+        <button class="btn" type="button" id="pg-step" title="Run one epoch">
+          <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2.5 2.5v11L10 8z" /><path d="M11.5 2.5h2v11h-2z" /></svg>
+          <span>Step</span>
+        </button>
+        <button class="btn" type="button" id="pg-reset" title="Start again from the same seed">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 8a5 5 0 1 1-1.6-3.7" /><path d="M13 2.5v3h-3" /></svg>
+          <span>Reset</span>
+        </button>
+      </div>
+      <dl class="pg-stats">
+        <div><dt>Epoch</dt><dd id="pg-epoch" class="num pg-epoch">0</dd></div>
+        <div><dt>Train loss · accuracy</dt><dd id="pg-train" class="num">–</dd></div>
+        <div><dt>Test loss · accuracy</dt><dd id="pg-test" class="num">–</dd></div>
+      </dl>
+      <div class="pg-speed">
+        <span class="small muted" id="pg-speed-label">Speed</span>
+        <div class="seg" role="group" aria-labelledby="pg-speed-label">
+          {speeds.map((s) => <button type="button" data-speed={s.v} aria-pressed="false" title={`Up to ${s.v} ${s.v === 1 ? 'epoch' : 'epochs'} per frame`}>{s.label}</button>)}
+        </div>
+      </div>
+    </div>
+
+    <p class="callout pg-warn" id="pg-warn" hidden>Training diverged: the loss is no longer a finite number. Lower the learning rate, then press Reset.</p>
+
+    <div class="pg-presets">
+      <span class="pg-kicker" id="pg-presets-label">Quick start</span>
+      <div class="pg-preset-list" role="group" aria-labelledby="pg-presets-label">
+        {PRESETS.map((p) => <button class="btn sm" type="button" data-preset={p.id} aria-pressed="false">{p.label}</button>)}
+      </div>
+    </div>
+    <p class="pg-hint small muted" id="pg-hint"></p>
+
+    <div class="lab-grid pg-grid">
+      <div class="pg-side">
+        <section class="panel" aria-labelledby="pg-h-data">
+          <h2 class="panel-title" id="pg-h-data">Data</h2>
+          <div class="pg-ds-grid" role="group" aria-label="Dataset">
+            {DATASETS.map((d) => (
+              <button type="button" class="pg-ds" data-ds={d.id} aria-pressed="false">
+                <canvas width="44" height="44" aria-hidden="true"></canvas>
+                <span>{d.label}</span>
+              </button>
+            ))}
+          </div>
+          <div class="pg-fields">
+            <div class="field">
+              <span><label for="pg-noise">Noise</label><output id="pg-noise-out" for="pg-noise">10%</output></span>
+              <input id="pg-noise" type="range" min="0" max="50" step="1" value="10" />
+            </div>
+            <div class="field">
+              <span><label for="pg-split">Train/test split</label><output id="pg-split-out" for="pg-split">50% train</output></span>
+              <input id="pg-split" type="range" min="10" max="90" step="5" value="50" />
+            </div>
+          </div>
+          <div class="pg-regen">
+            <button class="btn sm" id="pg-regen" type="button">Regenerate data</button>
+            <span class="small muted">Seed <output id="pg-seed" class="num mono">1</output> · 400 generated points</span>
+          </div>
+        </section>
+
+        <section class="panel" aria-labelledby="pg-h-feat">
+          <h2 class="panel-title" id="pg-h-feat">Input features</h2>
+          <div class="pg-chips" role="group" aria-label="Input features">
+            {FEATURES.map((f) => <button type="button" class="chip mono" data-feature={f.id} aria-pressed="false">{f.label}</button>)}
+          </div>
+          <p class="micro muted pg-note">Each feature is scaled to about −1 to 1. At least one stays on.</p>
+        </section>
+
+        <section class="panel" aria-labelledby="pg-h-train">
+          <h2 class="panel-title" id="pg-h-train">Training</h2>
+          <div class="pg-fields">
+            <div class="field">
+              <span><label for="pg-lr">Learning rate</label><output id="pg-lr-out" for="pg-lr">0.03</output></span>
+              <input id="pg-lr" type="range" min="-4" max="1" step="0.01" value="-1.52" />
+            </div>
+            <div class="field">
+              <span><label for="pg-batch">Batch size</label><output id="pg-batch-out" for="pg-batch">10</output></span>
+              <input id="pg-batch" type="range" min="1" max="30" step="1" value="10" />
+            </div>
+            <div class="field">
+              <span id="pg-act-label">Activation</span>
+              <div class="seg" role="group" aria-labelledby="pg-act-label">
+                {activations.map((a) => <button type="button" data-act={a.v} aria-pressed="false">{a.label}</button>)}
+              </div>
+            </div>
+            <div class="pg-reg">
+              <div class="field">
+                <span id="pg-reg-label">Regularisation</span>
+                <div class="seg" role="group" aria-labelledby="pg-reg-label">
+                  {regularisers.map((r) => <button type="button" data-reg={r.v} aria-pressed="false">{r.label}</button>)}
+                </div>
+              </div>
+              <div class="field">
+                <span><label for="pg-rate"><span class="sr-only">Regularisation </span>Rate</label></span>
+                <select id="pg-rate">
+                  {rates.map((r) => <option value={String(r)}>{r}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="pg-stage">
+        <div class="pg-out">
+          <figure class="pg-figure">
+            <div class="plot pg-heat-wrap">
+              <canvas id="pg-heat" role="img" aria-label="Decision boundary heatmap. Blue regions are where the network predicts class A, amber regions class B. The thin line is where the prediction is 0.5."></canvas>
+            </div>
+            <figcaption class="fig"><b>Fig. 1</b> Decision boundary. x1 runs across, x2 runs up.</figcaption>
+          </figure>
+
+          <div class="pg-right">
+            <figure class="pg-figure">
+              <div class="pg-keys">
+                <span class="pg-key"><i class="pg-keyline train"></i>Train <span class="num" id="pg-key-train"></span></span>
+                <span class="pg-key"><i class="pg-keyline test"></i>Test <span class="num" id="pg-key-test"></span></span>
+              </div>
+              <div class="plot pg-loss-wrap">
+                <svg id="pg-loss" role="img" aria-label="Line chart of train and test loss against epoch"></svg>
+              </div>
+              <figcaption class="fig"><b>Fig. 2</b> Cross-entropy loss per epoch</figcaption>
+            </figure>
+
+            <div class="callout pg-legend">
+              <p class="pg-legend-row"><span class="pg-dot a"></span>Class A <span class="pg-dot b"></span>Class B</p>
+              <p class="pg-legend-row"><span class="pg-dot a fill"></span>Training point <span class="pg-dot a ring"></span>Test point</p>
+              <p class="pg-legend-row muted">Colour shows the predicted chance of class A. The thin line is 0.5.</p>
+            </div>
+          </div>
+        </div>
+
+        <figure class="pg-figure">
+          <div class="pg-netbar">
+            <h2 class="panel-title pg-nettitle" id="pg-h-net">Network</h2>
+            <div class="pg-layers" role="group" aria-labelledby="pg-h-layers">
+              <span class="small muted" id="pg-h-layers">Hidden layers</span>
+              <button class="btn icon sm" type="button" id="pg-layer-dec" aria-label="Remove a hidden layer">−</button>
+              <output class="num pg-layer-count" id="pg-layers-out" aria-live="off">2</output>
+              <button class="btn icon sm" type="button" id="pg-layer-inc" aria-label="Add a hidden layer">+</button>
+            </div>
+          </div>
+          <div class="pg-net-frame">
+            <div class="pg-net-scroll" id="pg-net" role="region" aria-label="Network diagram, scrolls sideways when wide" tabindex="0"></div>
+          </div>
+          <figcaption class="fig"><b>Fig. 3</b> Network. Line width is the size of a weight, blue is positive, amber is negative. Each square shows what that neuron outputs over the plane. Hover a line or square for its numbers.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <p class="sr-only" id="pg-live" aria-live="polite"></p>
+  </div>
+
+  <Fragment slot="notes">
+    <p>A neuron multiplies each input by a weight, adds a bias and passes the sum through an activation such as tanh or ReLU.</p>
+    <p>On its own a neuron draws a straight line, so hidden layers and features such as x1² or x1·x2 are what let the boundary curve.</p>
+    <p>The output neuron is a sigmoid trained with cross-entropy loss on labels 0 and 1, so the heatmap shows the chance of class A.</p>
+    <p>Training is mini-batch gradient descent: backpropagation gives each weight's gradient, and every step moves the weight a little against it.</p>
+    <p>The learning rate sets the size of that step. Too small and the loss crawls, too large and it bounces or blows up.</p>
+    <p>L1 and L2 add a penalty on the weights: L2 shrinks them all, L1 pushes small ones toward zero, so lines fade from the diagram.</p>
+  </Fragment>
+</Lab>
+<script>
+  import { init } from '../../labs/playground/main';
+  init();
+</script>
+
+<style>
+  .pg { display: grid; gap: var(--s4); }
+  .pg figure { margin: 0; }
+  /* Panel titles are real headings but keep the quiet panel-title look. */
+  .pg h2.panel-title { font-family: var(--font-ui); letter-spacing: normal; line-height: 1.3; text-wrap: wrap; }
+
+  /* toolbar */
+  .pg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); }
+  .pg-transport { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .pg-stats { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s6); margin: 0; }
+  .pg-stats > div { display: grid; gap: 2px; }
+  .pg-stats dt { font-size: 0.75rem; color: var(--ink-3); }
+  .pg-stats dd { margin: 0; font-family: var(--font-mono); font-size: 0.9375rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .pg-epoch { min-width: 6ch; }
+  .pg-speed { display: flex; align-items: center; gap: var(--s2); }
+  .pg-ico { display: inline-flex; }
+  .pg-warn { color: var(--ink); border-left: 3px solid var(--bad); border-radius: var(--r-control); }
+
+  /* presets */
+  .pg-presets { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+  .pg-kicker { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-3); }
+  .pg-preset-list { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .pg-hint { max-width: 78ch; margin-top: calc(var(--s2) * -1); min-height: 2.8em; }
+
+  /* side column */
+  .pg-side { display: grid; gap: var(--s4); }
+  .pg-side .panel-title { margin-bottom: var(--s3); }
+  .pg-fields { display: grid; gap: var(--s4); margin-top: var(--s4); }
+  .pg-ds-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s2); }
+  .pg-ds { display: grid; justify-items: center; gap: var(--s1); padding: var(--s2) var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--r-control); background: var(--surface); color: var(--ink-2); font-size: 0.75rem; line-height: 1.2; cursor: pointer; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease); }
+  .pg-ds:hover { background: var(--hover); }
+  .pg-ds[aria-pressed='true'] { border-color: var(--ink); color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+  .pg-ds canvas { width: 44px; height: 44px; border-radius: 6px; background: var(--sunken); }
+  .pg-regen { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
+  .pg-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .pg-note { margin-top: var(--s3); }
+  .pg-reg { display: grid; grid-template-columns: minmax(0, 1fr) 84px; gap: var(--s3); align-items: end; }
+  .pg-side .seg { display: flex; }
+  .pg-side .seg button { flex: 1 1 0; padding: 0 var(--s2); }
+  .pg-side select { min-height: 32px; padding: var(--s1) var(--s2); }
+
+  /* stage */
+  .pg-stage { display: grid; gap: var(--s4); min-width: 0; container-type: inline-size; }
+  .pg-out { display: grid; gap: var(--s4); grid-template-columns: minmax(0, 1fr); align-items: start; }
+  @container (min-width: 680px) {
+    .pg-out { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  }
+  .pg-figure { display: grid; gap: var(--s2); min-width: 0; }
+  .pg-heat-wrap { aspect-ratio: 1; width: 100%; max-width: 560px; }
+  .pg-right { display: grid; gap: var(--s4); min-width: 0; }
+  .pg-loss-wrap { height: 220px; }
+  .pg-keys { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 0.8125rem; color: var(--ink-2); }
+  .pg-key { display: inline-flex; align-items: center; gap: var(--s2); }
+  .pg-key .num { color: var(--ink); white-space: nowrap; }
+  .pg-keyline { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); border-radius: 1px; }
+  .pg-keyline.test { border-top-color: var(--c4); }
+  .pg-legend { display: grid; gap: var(--s2); font-size: 0.8125rem; }
+  .pg-legend-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+  .pg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: var(--s2); }
+  .pg-dot:first-child { margin-left: 0; }
+  .pg-dot.a { background: var(--pos); }
+  .pg-dot.b { background: var(--neg); }
+  .pg-dot.ring { background: var(--surface); border: 2px solid var(--pos); }
+  .pg-dot.fill { background: var(--pos); }
+
+  /* network panel */
+  .pg-netbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s2) var(--s4); }
+  .pg-nettitle { margin: 0; }
+  .pg-layers { display: flex; align-items: center; gap: var(--s2); }
+  .pg-layer-count { min-width: 1.5ch; text-align: center; font-family: var(--font-mono); }
+  .pg-net-frame { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-card); overflow: hidden; }
+  .pg-net-scroll { overflow-x: auto; overflow-y: hidden; padding-block: var(--s2); }
+  .pg :global(.pg-net-inner) { position: relative; }
+  .pg :global(.pg-net-heat), .pg :global(.pg-net-svg) { position: absolute; left: 0; top: 0; max-width: none; }
+  .pg :global(.pg-net-svg) { overflow: visible; touch-action: pan-x pan-y; }
+  .pg :global(.pg-link) { fill: none; stroke-linecap: round; }
+  .pg :global(.pg-link.p), .pg :global(.pg-hot.p) { stroke: var(--pos); }
+  .pg :global(.pg-link.n), .pg :global(.pg-hot.n) { stroke: var(--neg); }
+  .pg :global(.pg-hot) { fill: none; stroke-linecap: round; stroke-opacity: 0.35; pointer-events: none; }
+  .pg :global(.pg-node) { fill: none; stroke: var(--rule-strong); }
+  .pg :global(.pg-node.on) { stroke: var(--ink); stroke-width: 2; }
+  .pg :global(.pg-nlabel) { font: 11px var(--font-mono); fill: var(--ink-2); }
+  .pg :global(.pg-net-head) { position: absolute; inset: 0 0 auto 0; height: 36px; pointer-events: none; }
+  .pg :global(.pg-net-head > *) { position: absolute; top: 6px; transform: translateX(-50%); pointer-events: auto; }
+  .pg :global(.pg-coltitle) { font: 11px/24px var(--font-mono); color: var(--ink-3); white-space: nowrap; }
+  .pg :global(.pg-step) { display: inline-flex; align-items: center; height: 24px; border: 1px solid var(--rule-strong); border-radius: 6px; background: var(--surface); overflow: hidden; }
+  .pg :global(.pg-sbtn) { width: 24px; height: 22px; padding: 0; border: 0; background: transparent; color: var(--ink-2); font: 500 14px/1 var(--font-mono); cursor: pointer; }
+  .pg :global(.pg-sbtn:hover:not(:disabled)) { background: var(--hover); color: var(--ink); }
+  .pg :global(.pg-sbtn:disabled) { opacity: 0.35; cursor: not-allowed; }
+  .pg :global(.pg-sbtn:focus-visible) { outline-offset: -2px; }
+  .pg :global(.pg-scount) { min-width: 16px; text-align: center; font: 12px/1 var(--font-mono); color: var(--ink); }
+  .pg :global(.pg-tip) { position: absolute; z-index: 3; display: grid; gap: 2px; padding: var(--s1) var(--s2); border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 0.75rem; line-height: 1.3; pointer-events: none; white-space: nowrap; }
+  .pg :global(.pg-tip[hidden]) { display: none; }
+  .pg :global(.pg-tip-val) { font-weight: 500; }
+
+  /* loss chart */
+  .pg :global(.pg-line) { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .pg :global(.pg-line.train), .pg :global(.pg-end.train) { stroke: var(--ink); fill: none; }
+  .pg :global(.pg-line.test), .pg :global(.pg-end.test) { stroke: var(--c4); fill: none; }
+  .pg :global(.pg-end) { stroke-width: 0; }
+  .pg :global(.pg-end.train) { fill: var(--ink); }
+  .pg :global(.pg-end.test) { fill: var(--c4); }
+  .pg :global(.pg-gridline) { stroke: var(--rule); stroke-width: 1; }
+  .pg :global(.pg-tick) { font: 10px var(--font-mono); fill: var(--ink-3); }
+
+  /* Narrow screens: show the result before the long stack of controls. */
+  @media (max-width: 900px) {
+    .pg-stage { order: -1; }
+  }
+  @media (max-width: 560px) {
+    .pg-transport { flex-wrap: nowrap; width: 100%; }
+    .pg-transport .btn { flex: 1 1 0; padding: 0 var(--s3); }
+    .pg-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s1); width: 100%; }
+    .pg-stats > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+    .pg-speed { width: 100%; justify-content: space-between; }
+    .pg-reg { grid-template-columns: minmax(0, 1fr) 76px; }
+    .pg-loss-wrap { height: 200px; }
+  }
+</style>
