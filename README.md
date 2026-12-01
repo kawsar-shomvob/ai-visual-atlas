@@ -4,7 +4,20 @@ An index of 16 websites that explain AI and machine learning visually, broken do
 
 - **Library**: every lesson, video, tool and article from the 16 sources, with topic, format and level filters. Saved and done marks stay in your browser.
 - **Paths**: ordered routes through the library and the labs.
-- **Labs**: original code, not copies. Tokenizer, neural network playground, backprop, attention, sampling, mixture of experts, model viewer, embedding projector, probability, feature lookup.
+- **Labs**: ten pieces of original code, not copies of the sources.
+
+| Lab | What it does | Real data? |
+|---|---|---|
+| Tokenizer | The four real GPT encodings, plus a from-scratch BPE trainer | Real encodings (`gpt-tokenizer`) |
+| Neural network playground | Trains a small MLP on 2D datasets | Generated, seeded |
+| Backprop by hand | Reverse-mode autodiff on a graph you can edit | None needed |
+| Attention, step by step | Scaled dot-product attention by hand, and real GPT-2 heads | GPT-2 small (script in `scripts/`) |
+| Next-token sampling | Temperature, top-k, top-p, min-p on real logits | GPT-2 small (script in `scripts/`) |
+| Mixture-of-experts router | Top-k routing, capacity, load-balancing loss | Illustrative, labelled |
+| Model viewer | Architecture, parameters and KV cache from any Hugging Face `config.json` | Live from Hugging Face |
+| Embedding projector | PCA and t-SNE on Iris, digits and 549 real word vectors | Real (scikit-learn, model2vec) |
+| Probability lab | Law of large numbers, CLT, Bayes, least squares, Markov chains | Simulated, seeded |
+| Feature lookup | Sparse-autoencoder features from the Neuronpedia API | Live from Neuronpedia |
 
 Every library entry links to the original. The site copies no text, images, videos or code from the sources.
 

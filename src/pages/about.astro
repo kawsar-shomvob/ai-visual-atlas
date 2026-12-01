@@ -3,6 +3,10 @@ import Base from '../layouts/Base.astro';
 import { sources } from '../data/sources';
 import { resources } from '../data/resources';
 import { labs } from '../data/labs';
+import linkReport from '../../docs/link-report.json';
+
+const checked = linkReport.checkedAt.slice(0, 10);
+const nBlocked = linkReport.blocked.length;
 ---
 <Base title="About" description="What AI Visual Atlas is, what is linked and what is original, how the index was built, and credits.">
   <div class="wrap page">
@@ -24,7 +28,7 @@ import { labs } from '../data/labs';
         <li>Lesson lists come from each site’s own navigation, sitemap or course page, checked on 2 December 2026.</li>
         <li>Summaries are written for this atlas. They do not quote the originals.</li>
         <li>Video lengths come from YouTube or from the course page. Reading times are estimates from page length at 220 words per minute.</li>
-        <li>Every link was requested once to check that it opens. The check is a script in the repository: <code>npm run links</code>.</li>
+        <li>Every link was requested once on {checked}: {linkReport.ok} of {linkReport.total} opened{nBlocked > 0 && <>, and {nBlocked} sits behind a bot check that a script cannot pass</>}. The check is a script in the repository: <code>npm run links</code>.</li>
       </ul>
 
       <h2>Your data</h2>

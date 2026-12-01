@@ -64,7 +64,7 @@ export const labs: Lab[] = [
   {
     slug: 'probability',
     title: 'Probability lab',
-    tagline: 'Law of large numbers, the central limit theorem, Bayesian updating and least squares.',
+    tagline: 'Law of large numbers, central limit theorem, Bayesian updating, least squares and Markov chains.',
     inspiredBy: ['seeing-theory', 'explained-visually', 'mlu-explain'],
     topics: ['math-stats'],
   },
