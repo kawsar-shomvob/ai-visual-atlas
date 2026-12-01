@@ -1,0 +1,493 @@
+---
+import Lab from '../../layouts/Lab.astro';
+
+const tabs = [
+  { id: 'lln', label: 'Large numbers' },
+  { id: 'clt', label: 'Central limit' },
+  { id: 'bayes', label: 'Bayesian updating' },
+  { id: 'ols', label: 'Least squares' },
+  { id: 'markov', label: 'Markov chain' },
+];
+const runSizes = [
+  { n: 1, label: 'Run 1' },
+  { n: 10, label: 'Run 10' },
+  { n: 100, label: 'Run 100' },
+  { n: 1000, label: 'Run 1,000' },
+  { n: 10000, label: 'Run 10,000' },
+];
+const priors = [
+  { id: 'uniform', label: 'Uniform', aria: 'Uniform prior, Beta(1, 1)' },
+  { id: 'skeptical', label: 'Skeptical', aria: 'Skeptical prior, Beta(2, 8)' },
+  { id: 'optimistic', label: 'Optimistic', aria: 'Optimistic prior, Beta(8, 2)' },
+  { id: 'strong', label: 'Strong', aria: 'Strong prior, Beta(20, 20)' },
+  { id: 'custom', label: 'Custom', aria: 'Custom prior' },
+];
+---
+<Lab slug="probability">
+  <div class="prob" data-prob>
+    <noscript><p class="callout">This lab needs JavaScript. The charts and controls do not run without it.</p></noscript>
+
+    <div class="seg tabs" role="tablist" aria-label="Probability demos">
+      {tabs.map((t, i) => (
+        <button type="button" role="tab" id={`tab-${t.id}`} aria-controls={`panel-${t.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-tab={t.id}>{t.label}</button>
+      ))}
+    </div>
+
+    <!-- 1. Law of large numbers -->
+    <section class="pane" role="tabpanel" id="panel-lln" aria-labelledby="tab-lln" data-pane="lln">
+      <p class="intro">Repeat a random trial and the share of each outcome settles on its true probability. The shaded band shows how far the share can wander at each n.</p>
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-title">Experiment</div>
+          <div class="seg" role="group" aria-label="Experiment">
+            <button type="button" aria-pressed="true" data-lln-kind="coin">Coin</button>
+            <button type="button" aria-pressed="false" data-lln-kind="die">Fair die</button>
+          </div>
+          <div class="field" data-lln-coin>
+            <span><label for="lln-p">Probability of heads</label> <output class="val" for="lln-p" data-lln-pout>0.50</output></span>
+            <input id="lln-p" type="range" min="0" max="1" step="0.01" value="0.5" data-lln-p />
+          </div>
+          <label class="field" data-lln-die hidden>
+            <span>Face to track</span>
+            <select data-lln-face>
+              <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+              <option value="4">4</option><option value="5">5</option><option value="6" selected>6</option>
+            </select>
+          </label>
+          <div class="field">
+            <span id="lln-run-h">Add trials</span>
+            <div class="btn-row" role="group" aria-labelledby="lln-run-h">
+              {runSizes.map((r) => <button type="button" class={`btn sm${r.n === 100 ? ' primary' : ''}`} data-lln-run data-n={r.n}>{r.label}</button>)}
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" checked data-lln-log /> Log scale for n</label>
+          <dl class="readout">
+            <div><dt>Trials, n</dt><dd data-lln-out="n">0</dd></div>
+            <div><dt>Outcomes</dt><dd data-lln-out="counts">–</dd></div>
+            <div><dt>Estimate</dt><dd data-lln-out="est">–</dd></div>
+            <div><dt>True value</dt><dd data-lln-out="truth">–</dd></div>
+            <div><dt>Error</dt><dd data-lln-out="err">–</dd></div>
+            <div><dt>Band, 95%</dt><dd data-lln-out="band">–</dd></div>
+            <div><dt>Seed</dt><dd data-lln-out="seed">1</dd></div>
+          </dl>
+          <div class="btn-row">
+            <button type="button" class="btn quiet sm" data-lln-reset>Reset</button>
+            <button type="button" class="btn quiet sm" data-lln-seed>New seed</button>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig-block">
+            <p class="fig"><b>Fig. 1</b> <span data-lln-title>Running proportion of heads</span></p>
+            <div class="plot h-lg" data-lln-line></div>
+            <figcaption class="small muted">
+              Shaded band: <span class="mono">true value ± 2·√(p(1 − p) / n)</span>. At any one n the running proportion falls inside it about 95% of the time. It narrows like 1/√n.
+            </figcaption>
+          </figure>
+          <figure class="fig-block">
+            <p class="fig"><b>Fig. 2</b> Share of trials per outcome</p>
+            <div class="plot h-md" data-lln-hist></div>
+            <figcaption class="small muted">Dashed mark: the true probability of each outcome.</figcaption>
+          </figure>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-lln-live></p>
+    </section>
+
+    <!-- 2. Central limit theorem -->
+    <section class="pane" role="tabpanel" id="panel-clt" aria-labelledby="tab-clt" data-pane="clt" hidden>
+      <p class="intro">Draw n values from a source, average them, and repeat. The averages pile up in a bell shape, whatever the source looks like, and the bell narrows as n grows.</p>
+      <div class="lab-grid">
+        <div class="col">
+          <div class="panel">
+            <div class="panel-title">Source and samples</div>
+            <div class="field">
+              <span id="clt-src-h">Source distribution</span>
+              <div class="seg cols2" role="group" aria-labelledby="clt-src-h">
+                <button type="button" aria-pressed="true" data-clt-src="uniform">Uniform</button>
+                <button type="button" aria-pressed="false" data-clt-src="exponential">Exponential</button>
+                <button type="button" aria-pressed="false" data-clt-src="bimodal">Bimodal</button>
+                <button type="button" aria-pressed="false" data-clt-src="bernoulli">Bernoulli</button>
+              </div>
+            </div>
+            <div class="field" data-clt-pfield hidden>
+              <span><label for="clt-p">Probability of 1</label> <output class="val" for="clt-p" data-clt-pout>0.30</output></span>
+              <input id="clt-p" type="range" min="0.05" max="0.95" step="0.05" value="0.3" data-clt-p />
+            </div>
+            <div class="field">
+              <span><label for="clt-n">Sample size, n</label> <output class="val" for="clt-n" data-clt-nout>5</output></span>
+              <input id="clt-n" type="range" min="1" max="100" step="1" value="5" data-clt-n />
+            </div>
+            <div class="field">
+              <span><label for="clt-m">Number of samples</label> <output class="val" for="clt-m" data-clt-mout>2,000</output></span>
+              <input id="clt-m" type="range" min="100" max="5000" step="100" value="2000" data-clt-m />
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn sm primary" data-clt-resample>Draw new samples</button>
+              <span class="small muted">Seed <span class="mono num" data-clt-out="seed">1</span></span>
+            </div>
+          </div>
+          <figure class="panel fig-block">
+            <p class="fig"><b>Fig. 4</b> Source distribution</p>
+            <div class="plot h-sm" data-clt-source></div>
+            <dl class="readout">
+              <div><dt>Source mean, μ</dt><dd data-clt-out="mu">–</dd></div>
+              <div><dt>Source SD, σ</dt><dd data-clt-out="sigma">–</dd></div>
+            </dl>
+          </figure>
+        </div>
+        <div class="col">
+          <figure class="fig-block">
+            <p class="fig"><b>Fig. 3</b> Histogram of sample means with the normal curve N(μ, σ²/n)</p>
+            <div class="plot h-lg" data-clt-hist></div>
+            <figcaption class="small muted">Bars: observed means. Black curve: theory. Dashed line: μ.</figcaption>
+          </figure>
+          <div class="panel">
+            <table class="table">
+              <caption class="sr-only">Observed and theoretical mean and standard deviation of the sample means</caption>
+              <thead><tr><th scope="col">Of the sample means</th><th scope="col" class="r">Observed</th><th scope="col" class="r">Theory</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">Mean</th><td class="r mono" data-clt-out="mean-obs">–</td><td class="r mono" data-clt-out="mean-th">–</td></tr>
+                <tr><th scope="row">Standard deviation</th><td class="r mono" data-clt-out="sd-obs">–</td><td class="r mono" data-clt-out="sd-th">–</td></tr>
+              </tbody>
+            </table>
+            <p class="small muted formula">Theory: the mean of the means is μ, and their standard deviation is <span class="mono">σ / √n</span>.</p>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-clt-live></p>
+    </section>
+
+    <!-- 3. Bayesian updating -->
+    <section class="pane" role="tabpanel" id="panel-bayes" aria-labelledby="tab-bayes" data-pane="bayes" hidden>
+      <p class="intro">Start with a prior belief about a coin, flip it, and update. The posterior is the prior reweighted by what the flips say. A strong prior moves slowly, a weak one follows the data.</p>
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-title">Prior and coin</div>
+          <div class="field">
+            <span id="bayes-prior-h">Prior Beta(α, β)</span>
+            <div class="seg cols3" role="group" aria-labelledby="bayes-prior-h">
+              {priors.map((p, i) => <button type="button" aria-pressed={i === 0 ? 'true' : 'false'} aria-label={p.aria} data-bayes-prior={p.id}>{p.label}</button>)}
+            </div>
+          </div>
+          <div class="pair">
+            <label class="field"><span>α</span><input type="number" min="0.5" max="200" step="0.5" value="1" data-bayes-a /></label>
+            <label class="field"><span>β</span><input type="number" min="0.5" max="200" step="0.5" value="1" data-bayes-b /></label>
+          </div>
+          <div class="field">
+            <span><label for="bayes-p">True p, hidden from the model</label> <output class="val" for="bayes-p" data-bayes-pout>0.60</output></span>
+            <input id="bayes-p" type="range" min="0.05" max="0.95" step="0.01" value="0.6" data-bayes-p />
+          </div>
+          <label class="check"><input type="checkbox" checked data-bayes-show /> Mark true p on the plot</label>
+          <div class="field">
+            <span id="bayes-flip-h">Flip the coin</span>
+            <div class="btn-row" role="group" aria-labelledby="bayes-flip-h">
+              <button type="button" class="btn sm" data-bayes-flip data-n="1">Flip 1</button>
+              <button type="button" class="btn sm primary" data-bayes-flip data-n="10">Flip 10</button>
+              <button type="button" class="btn sm" data-bayes-flip data-n="100">Flip 100</button>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn quiet sm" data-bayes-reset>Reset flips</button>
+            <button type="button" class="btn quiet sm" data-bayes-seed>New seed</button>
+          </div>
+        </div>
+        <div class="col">
+          <figure class="fig-block">
+            <p class="fig"><b>Fig. 5</b> Prior, scaled likelihood and posterior for p</p>
+            <div class="plot h-lg" data-bayes-plot></div>
+            <ul class="key" aria-label="Legend">
+              <li><i class="sw sw-prior"></i>Prior</li>
+              <li><i class="sw sw-lik"></i>Likelihood, scaled to area 1</li>
+              <li><i class="sw sw-post"></i>Posterior</li>
+              <li><i class="sw sw-ci"></i>95% credible interval</li>
+            </ul>
+            <p class="small muted" data-bayes-note>With a uniform prior, the scaled likelihood and the posterior are the same curve.</p>
+          </figure>
+          <div class="panel">
+            <dl class="readout two">
+              <div><dt>Flips</dt><dd data-bayes-out="flips">0</dd></div>
+              <div><dt>Prior</dt><dd data-bayes-out="prior">–</dd></div>
+              <div><dt>Frequentist estimate, heads / n</dt><dd data-bayes-out="freq">no data</dd></div>
+              <div><dt>Posterior</dt><dd data-bayes-out="post">–</dd></div>
+              <div><dt>Posterior mean</dt><dd data-bayes-out="mean">–</dd></div>
+              <div><dt>95% credible interval</dt><dd data-bayes-out="ci">–</dd></div>
+              <div><dt>Seed</dt><dd data-bayes-out="seed">1</dd></div>
+              <div class="wide"><dt>Last 20 flips</dt><dd class="left" data-bayes-out="seq">none yet</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-bayes-live></p>
+    </section>
+
+    <!-- 4. Least squares -->
+    <section class="pane" role="tabpanel" id="panel-ols" aria-labelledby="tab-ols" data-pane="ols" hidden>
+      <p class="intro">The best-fit line is the one with the smallest sum of squared errors. Each square below has a side equal to one error, so its area is that error squared. Drag the points, or try your own line.</p>
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-title">Data and line</div>
+          <div class="field">
+            <span id="ols-preset-h">Example data, illustrative</span>
+            <div class="seg cols2" role="group" aria-labelledby="ols-preset-h">
+              <button type="button" aria-pressed="false" data-ols-preset="noisy">Noisy line</button>
+              <button type="button" aria-pressed="false" data-ols-preset="outlier">Outlier</button>
+              <button type="button" aria-pressed="false" data-ols-preset="none">No relationship</button>
+              <button type="button" aria-pressed="false" data-ols-preset="clear">Clear</button>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" data-ols-squares /> Show squared errors</label>
+          <label class="check"><input type="checkbox" data-ols-mine /> Try my own line</label>
+          <div class="btn-row">
+            <button type="button" class="btn sm" data-ols-snap>Snap my line to best fit</button>
+            <button type="button" class="btn quiet sm" data-ols-pop>Remove last point</button>
+          </div>
+          <dl class="readout">
+            <div><dt>Points</dt><dd data-ols-out="npts">0</dd></div>
+            <div><dt>Best fit</dt><dd data-ols-out="eq">–</dd></div>
+            <div><dt>Slope</dt><dd data-ols-out="slope">–</dd></div>
+            <div><dt>Intercept</dt><dd data-ols-out="intercept">–</dd></div>
+            <div><dt>SSE</dt><dd data-ols-out="sse">–</dd></div>
+            <div><dt>R²</dt><dd data-ols-out="r2">–</dd></div>
+          </dl>
+          <dl class="readout my" data-ols-myblock hidden>
+            <div><dt>My line</dt><dd data-ols-out="my-eq">–</dd></div>
+            <div><dt>My SSE</dt><dd data-ols-out="my-sse">–</dd></div>
+            <div><dt>Ratio to best fit</dt><dd data-ols-out="ratio">–</dd></div>
+          </dl>
+        </div>
+        <div class="col">
+          <figure class="fig-block">
+            <p class="fig"><b>Fig. 6</b> Scatter plot and least-squares line</p>
+            <div class="plot h-xl ols-plot" data-ols-plot></div>
+            <figcaption class="small muted">
+              <span data-ols-msg>Drag a point to move it. Click empty space to add one. Double-tap or double-click a point, or press Delete on it, to remove it.</span>
+              <span data-ols-sqcap></span>
+            </figcaption>
+            <ul class="key" aria-label="Legend">
+              <li><i class="sw sw-fit"></i>Best-fit line</li>
+              <li><i class="sw sw-my"></i>My line</li>
+              <li><i class="sw sw-sqpos"></i>Point above the line</li>
+              <li><i class="sw sw-sqneg"></i>Point below the line</li>
+            </ul>
+          </figure>
+          <div class="panel">
+            <div class="panel-title">Sum of squared errors</div>
+            <div class="sse">
+              <div class="sse-row"><span>Best fit</span><div class="sse-track"><div class="sse-bar best" data-ols-bar="best"></div></div></div>
+              <div class="sse-row" hidden><span>My line</span><div class="sse-track"><div class="sse-bar mine" data-ols-bar="mine"></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-ols-live></p>
+    </section>
+
+    <!-- 5. Markov chain -->
+    <section class="pane" role="tabpanel" id="panel-markov" aria-labelledby="tab-markov" data-pane="markov" hidden>
+      <p class="intro">A Markov chain moves between states, and each move depends only on the current state. Run it for a while and the share of time in each state settles on the stationary distribution.</p>
+      <div class="lab-grid">
+        <div class="col">
+          <div class="panel">
+            <div class="panel-title">Chain</div>
+            <div class="field">
+              <span id="mk-n-h">Number of states</span>
+              <div class="seg" role="group" aria-labelledby="mk-n-h">
+                <button type="button" aria-pressed="true" data-mk-n="3">3 states</button>
+                <button type="button" aria-pressed="false" data-mk-n="4">4 states</button>
+              </div>
+            </div>
+            <div class="field">
+              <span id="mk-preset-h">Starting matrix</span>
+              <div class="seg wrap" role="group" aria-labelledby="mk-preset-h">
+                <button type="button" aria-pressed="true" data-mk-preset="mixed">Mixed</button>
+                <button type="button" aria-pressed="false" data-mk-preset="sticky">Sticky</button>
+                <button type="button" aria-pressed="false" data-mk-preset="cycle">Cycle</button>
+                <button type="button" aria-pressed="false" data-mk-preset="uniform">Uniform</button>
+              </div>
+            </div>
+            <div class="field">
+              <span>Transition matrix, row = from, column = to</span>
+              <div class="matrix" data-mk-matrix></div>
+              <span class="small muted">Edit any entry. The other entries in its row rescale so the row sums to 1. Editing restarts the walk.</span>
+            </div>
+          </div>
+        </div>
+        <div class="col">
+          <div class="mk-figs">
+            <figure class="fig-block">
+              <p class="fig"><b>Fig. 7</b> State diagram. Arrow width shows probability.</p>
+              <div class="plot h-lg" data-mk-graph></div>
+            </figure>
+            <figure class="fig-block">
+              <p class="fig"><b>Fig. 8</b> Visit frequency per state</p>
+              <div class="plot h-lg" data-mk-bars></div>
+              <figcaption class="small muted"><i class="sw sw-tick"></i> Black tick: stationary distribution π, found by power iteration.</figcaption>
+            </figure>
+          </div>
+          <div class="panel">
+            <div class="btn-row">
+              <button type="button" class="btn sm primary" data-mk-step>Step</button>
+              <button type="button" class="btn sm" data-mk-run>Run 1,000 steps</button>
+              <button type="button" class="btn quiet sm" data-mk-reset>Reset walk</button>
+              <button type="button" class="btn quiet sm" data-mk-seed>New seed</button>
+            </div>
+            <dl class="readout two">
+              <div><dt>Steps</dt><dd data-mk-out="steps">0</dd></div>
+              <div><dt>Token is in state</dt><dd data-mk-out="state">A</dd></div>
+              <div><dt>Distance to π (total variation)</dt><dd data-mk-out="tv">–</dd></div>
+              <div><dt>Seed</dt><dd data-mk-out="seed">1</dd></div>
+              <div class="wide"><dt>Stationary π</dt><dd data-mk-out="pi">–</dd></div>
+            </dl>
+            <p class="callout" data-mk-warn hidden>Not every state can reach every other state, so this chain has more than one stationary distribution. The ticks show the one reached from a uniform start.</p>
+          </div>
+        </div>
+      </div>
+      <p class="sr-only" aria-live="polite" data-mk-live></p>
+    </section>
+  </div>
+
+  <Fragment slot="notes">
+    <ul>
+      <li>Every metric a model reports is an average over a finite sample, and the error of that average shrinks like 1/√n.</li>
+      <li>Averages of many independent values look normal whatever the source, which is why error bars on a test score or a minibatch mean use a bell curve.</li>
+      <li>A prior is a belief held before the data, and the posterior blends it with the evidence, so L2 weight decay reads as a Gaussian prior on the weights.</li>
+      <li>Training means minimising a loss, and least squares is the simplest case: the squared errors form a bowl with one lowest point.</li>
+      <li>Generating text is a walk through states with transition probabilities, and a Markov chain is the smallest version of that idea.</li>
+      <li>Every random draw comes from a seeded generator, so one seed always gives one picture, and the least-squares example data is illustrative, not measured.</li>
+    </ul>
+  </Fragment>
+</Lab>
+
+<script>
+  import { init } from '../../labs/probability/main';
+  init();
+</script>
+
+<style is:global>
+  /* ---------- layout ---------- */
+  .prob { display: grid; gap: var(--s6); }
+  .prob .tabs { display: flex; width: max-content; max-width: 100%; }
+  .prob .tabs button { white-space: nowrap; min-height: 32px; }
+  @media (max-width: 720px) {
+    .prob .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    .prob .tabs button { white-space: normal; min-height: 40px; padding-inline: var(--s2); }
+  }
+  .prob .pane { display: grid; gap: var(--s5); }
+  .prob .intro { color: var(--ink-2); max-width: 68ch; }
+  .prob .col { display: grid; gap: var(--s4); align-content: start; min-width: 0; }
+  .prob .panel { display: grid; gap: var(--s4); align-content: start; min-width: 0; }
+  .prob .panel > .panel-title { margin: 0; }
+  .prob .panel .seg { display: flex; flex-wrap: wrap; }
+  .prob .panel .seg > button { flex: 1 1 auto; }
+  .prob .panel .seg.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prob .panel .seg.cols3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .prob .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .prob .fig-block { margin: 0; display: grid; gap: var(--s2); min-width: 0; }
+  .prob .fig-block > .fig { margin: 0; }
+  .prob figcaption { max-width: 70ch; }
+  .prob .pair { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); }
+  .prob .h-sm { min-height: 110px; }
+  .prob .h-md { min-height: 190px; }
+  .prob .h-lg { min-height: 240px; }
+  .prob .h-xl { min-height: 270px; }
+  .prob .check { min-height: 28px; }
+
+  /* readouts */
+  .prob .readout { display: grid; margin: 0; }
+  .prob .readout > div { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); padding: var(--s1) 0; border-bottom: 1px solid var(--rule); }
+  .prob .readout dt { color: var(--ink-3); font-size: 0.8125rem; }
+  .prob .readout dd { margin: 0; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.875rem; text-align: right; overflow-wrap: anywhere; }
+  .prob .readout.two { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s6); }
+  .prob .readout .wide { grid-column: 1 / -1; }
+  .prob .readout dd.left { text-align: left; letter-spacing: 0.08em; color: var(--ink-2); }
+  .prob .readout .wide dt { flex: none; }
+  .prob .readout.my { border-top: 1px solid var(--rule-strong); padding-top: var(--s2); }
+  .prob .readout.my dd { color: var(--accent); }
+  @media (max-width: 560px) { .prob .readout.two { grid-template-columns: minmax(0, 1fr); } }
+  .prob .formula { margin-top: var(--s3); }
+  .prob .table tbody th { font-weight: 400; color: var(--ink-2); font-size: 0.875rem; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); }
+
+  /* legends */
+  .prob .key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); list-style: none; padding: 0; margin: 0; font-size: 0.8125rem; color: var(--ink-2); }
+  .prob .key li { display: inline-flex; align-items: center; gap: var(--s2); }
+  .prob .sw { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); flex: none; }
+  .prob .sw-prior { border-top: 2px dashed var(--ink-3); }
+  .prob .sw-lik { border-top-color: var(--neg); }
+  .prob .sw-post { border-top: 3px solid var(--pos); }
+  .prob .sw-ci { height: 10px; border: 0; background: var(--pos); opacity: 0.35; border-radius: 2px; }
+  .prob .sw-fit { border-top: 3px solid var(--ink); }
+  .prob .sw-my { border-top: 3px solid var(--accent); }
+  .prob .sw-sqpos, .prob .sw-sqneg { height: 10px; width: 10px; border: 1px solid; border-radius: 2px; }
+  .prob .sw-sqpos { background: var(--pos-soft); border-color: var(--pos); }
+  .prob .sw-sqneg { background: var(--neg-soft); border-color: var(--neg); }
+  .prob .sw-tick { display: inline-block; width: 16px; border-top: 3px solid var(--ink); vertical-align: middle; margin-right: var(--s1); }
+
+  /* SSE bars */
+  .prob .sse { display: grid; gap: var(--s3); }
+  .prob .sse-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: center; gap: var(--s3); font-size: 0.8125rem; color: var(--ink-2); }
+  .prob .sse-track { height: 14px; background: var(--sunken); border-radius: 3px; overflow: hidden; }
+  .prob .sse-bar { height: 100%; width: 0; transition: width var(--t-med) var(--ease); }
+  .prob .sse-bar.best { background: var(--ink); }
+  .prob .sse-bar.mine { background: var(--accent); }
+
+  /* matrix editor */
+  .prob .matrix { overflow-x: auto; }
+  .prob .mk-table th, .prob .mk-table td { padding: var(--s1) var(--s1); }
+  .prob .mk-table thead th { text-align: center; white-space: nowrap; }
+  .prob .mk-table tbody th { white-space: nowrap; font-weight: 400; color: var(--ink-2); padding-right: var(--s2); }
+  .prob .mk-table input[type="number"] { min-height: 34px; padding: 4px 4px 4px 8px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.875rem; text-align: center; min-width: 54px; }
+  .prob .mk-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+  @media (max-width: 1100px) { .prob .mk-figs { grid-template-columns: minmax(0, 1fr); } }
+
+  /* ---------- chart text and marks (SVG made by the scripts) ---------- */
+  .prob svg { overflow: visible; }
+  .prob .plot svg { overflow: hidden; }
+  .prob svg text { font-family: var(--font-ui); }
+  .prob svg .ax { font: 11px var(--font-mono); fill: var(--ink-3); }
+  .prob svg .halo { paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .prob svg .ax-strong { font: 12px var(--font-ui); fill: var(--ink-2); }
+  .prob svg .axt { font: 12px var(--font-ui); fill: var(--ink-2); }
+  .prob svg .val-label { font: 11px var(--font-mono); fill: var(--ink); }
+  .prob svg .hint { font: 13px var(--font-ui); fill: var(--ink-3); }
+  .prob svg .acc-label { font: 11px var(--font-mono); fill: var(--accent); }
+  .prob svg .grid { stroke: var(--rule); stroke-width: 1; }
+  .prob svg .tick { stroke: var(--rule-strong); stroke-width: 1; }
+  .prob svg .baseline { stroke: var(--rule-strong); stroke-width: 1; }
+  .prob svg .frame { fill: none; stroke: var(--rule-strong); }
+  .prob svg .band { fill: var(--ink); fill-opacity: 0.08; stroke: none; }
+  .prob svg .truth { stroke: var(--ink-2); stroke-width: 1.25; stroke-dasharray: 5 4; }
+  .prob svg .series { fill: none; stroke: var(--pos); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+  .prob svg .now { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .prob svg .bar-pos { fill: var(--pos); fill-opacity: 0.62; }
+  .prob svg .bar-dim { fill: var(--ink-3); fill-opacity: 0.42; }
+  .prob svg .expect { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 4 3; }
+  .prob svg .theory { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+  .prob svg .mean-line { stroke: var(--ink-3); stroke-width: 1.25; stroke-dasharray: 3 3; }
+  .prob svg .area-dim { fill: var(--ink); fill-opacity: 0.1; }
+  .prob svg .outline { fill: none; stroke: var(--ink-2); stroke-width: 1.5; }
+  .prob svg .area-pos { fill: var(--pos); fill-opacity: 0.16; }
+  .prob svg .area-ci { fill: var(--pos); fill-opacity: 0.34; }
+  .prob svg .prior-line { fill: none; stroke: var(--ink-3); stroke-width: 1.8; stroke-dasharray: 5 4; }
+  .prob svg .lik-line { fill: none; stroke: var(--neg); stroke-width: 1.6; }
+  .prob svg .post-line { fill: none; stroke: var(--pos); stroke-width: 3.2; }
+  .prob svg .truth-acc { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 4; }
+  .prob svg .sq-pos { fill: var(--pos); fill-opacity: 0.2; stroke: var(--pos); stroke-opacity: 0.7; }
+  .prob svg .sq-neg { fill: var(--neg); fill-opacity: 0.22; stroke: var(--neg); stroke-opacity: 0.8; }
+  .prob svg .fit-line { stroke: var(--ink); stroke-width: 2.2; }
+  .prob svg .my-line { stroke: var(--accent); stroke-width: 2.2; }
+  .prob svg .pt, .prob svg .handle { cursor: grab; touch-action: none; outline: none; }
+  .prob svg .hit { fill: transparent; stroke: transparent; }
+  .prob svg .dot { fill: var(--pos); stroke: var(--surface); stroke-width: 2; }
+  .prob svg .knob { fill: var(--surface); stroke: var(--accent); stroke-width: 3; }
+  .prob svg .pt:focus-visible .hit, .prob svg .handle:focus-visible .hit { stroke: var(--accent); stroke-width: 2; }
+  .prob svg .edge { fill: none; stroke: var(--ink-3); stroke-opacity: 0.8; stroke-linecap: round; }
+  .prob svg .edge.hot { stroke: var(--accent); stroke-opacity: 1; }
+  .prob svg .arrow { fill: var(--ink-3); }
+  .prob svg .arrow.hot { fill: var(--accent); }
+  .prob svg .edge-label { font: 10.5px var(--font-mono); fill: var(--ink-2); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; stroke-linejoin: round; }
+  .prob svg .node { fill: var(--surface); stroke-width: 2.5; }
+  .prob svg .node-label { font: 500 14px var(--font-ui); fill: var(--ink); }
+  .prob svg .token-ring { fill: none; stroke: var(--accent); stroke-width: 2.5; }
+  .prob svg .token { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+  .prob svg .pi-tick { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+</style>
