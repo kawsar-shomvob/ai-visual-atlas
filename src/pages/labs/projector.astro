@@ -1,0 +1,234 @@
+---
+import Lab from '../../layouts/Lab.astro';
+---
+<Lab slug="projector">
+  <p class="pj-intro muted">Everything runs in your browser. Data you paste stays on this page.</p>
+
+  <div class="pj-lab" id="pj-lab">
+    <noscript><p class="callout">This lab needs JavaScript. It projects the vectors in your browser.</p></noscript>
+
+    <div class="pj-bar">
+      <div class="field pj-f-dataset">
+        <span><label for="pj-dataset">Data set</label></span>
+        <select id="pj-dataset">
+          <option value="iris">Iris</option>
+          <option value="digits">Digits</option>
+          <option value="words">Words</option>
+          <option value="custom">Your data</option>
+        </select>
+      </div>
+      <div class="field">
+        <span id="pj-method-label">Method</span>
+        <div class="seg" role="group" aria-labelledby="pj-method-label">
+          <button type="button" data-method="pca" aria-pressed="true">PCA</button>
+          <button type="button" data-method="tsne" aria-pressed="false">t-SNE</button>
+        </div>
+      </div>
+      <div class="field pj-f-colour">
+        <span><label for="pj-colour">Colour by</label></span>
+        <select id="pj-colour"><option value="-1">None</option></select>
+      </div>
+      <div class="field pj-f-search">
+        <span><label for="pj-search">Search</label><span class="muted" id="pj-search-info"></span></span>
+        <input type="search" id="pj-search" placeholder="Label or group" autocomplete="off" spellcheck="false" />
+      </div>
+    </div>
+
+    <div class="lab-grid pj-grid">
+      <div class="pj-side stack">
+        <section class="panel" id="pj-custom" aria-labelledby="pj-custom-h" hidden>
+          <div class="panel-title"><span id="pj-custom-h">Your data</span><span class="muted small">Tab-separated</span></div>
+          <div class="field">
+            <span><label for="pj-vec">Vectors</label><span class="muted">one point per line</span></span>
+            <textarea id="pj-vec" rows="6" wrap="off" spellcheck="false" autocomplete="off" placeholder="0.12	-0.50	3.10"></textarea>
+          </div>
+          <label class="btn sm pj-file">Choose vectors file<input type="file" id="pj-vec-file" class="sr-only" accept=".tsv,.txt,.csv,text/plain,text/tab-separated-values,text/csv" /></label>
+          <div class="field">
+            <span><label for="pj-meta">Metadata, optional</label><span class="muted">first column is the label</span></span>
+            <textarea id="pj-meta" rows="4" wrap="off" spellcheck="false" autocomplete="off" placeholder="label	group"></textarea>
+          </div>
+          <label class="btn sm pj-file">Choose metadata file<input type="file" id="pj-meta-file" class="sr-only" accept=".tsv,.txt,.csv,text/plain,text/tab-separated-values,text/csv" /></label>
+          <p class="small muted">With one column there is no header and each line labels one point. With more columns the first line is the header. Up to <span id="pj-limit">2,000</span> points.</p>
+          <div class="row">
+            <button type="button" class="btn primary" id="pj-load">Load data</button>
+            <button type="button" class="btn quiet sm" id="pj-example">Fill with an illustrative example</button>
+          </div>
+          <p class="callout pj-error" id="pj-error" role="alert" hidden></p>
+        </section>
+
+        <section class="panel" aria-labelledby="pj-settings-h">
+          <div class="panel-title"><span id="pj-settings-h">Projection</span></div>
+
+          <div id="pj-pca">
+            <div class="pj-axes">
+              <div class="field"><span><label for="pj-x">X axis</label></span><select id="pj-x"><option value="0">PC1</option></select></div>
+              <div class="field"><span><label for="pj-y">Y axis</label></span><select id="pj-y"><option value="1">PC2</option></select></div>
+            </div>
+            <dl class="pj-var" aria-live="polite" aria-label="Share of variance per component">
+              <div data-pc="0"><dt>PC1</dt><dd class="num">–</dd></div>
+              <div data-pc="1"><dt>PC2</dt><dd class="num">–</dd></div>
+              <div data-pc="2"><dt>PC3</dt><dd class="num">–</dd></div>
+            </dl>
+            <p class="small muted" id="pj-var-note"></p>
+          </div>
+
+          <div id="pj-tsne" hidden>
+            <div class="field">
+              <span><label for="pj-perp">Perplexity</label><output id="pj-perp-out" for="pj-perp">30</output></span>
+              <input type="range" id="pj-perp" min="2" max="100" step="1" value="30" />
+            </div>
+            <div class="field pj-lr">
+              <span><label for="pj-lr">Learning rate</label><output id="pj-lr-out" for="pj-lr">50</output></span>
+              <input type="range" id="pj-lr" min="10" max="400" step="10" value="50" />
+            </div>
+            <div class="row pj-run">
+              <button type="button" class="btn primary" id="pj-run">Run</button>
+              <button type="button" class="btn" id="pj-pause" disabled>Pause</button>
+              <button type="button" class="btn quiet" id="pj-reset">Reset</button>
+            </div>
+            <dl class="pj-iter">
+              <div><dt>Iteration</dt><dd class="num key" id="pj-iter">0</dd></div>
+              <div><dt>KL divergence</dt><dd class="num" id="pj-kl">–</dd></div>
+              <div><dt>Seed</dt><dd class="num" id="pj-seed-out">1</dd></div>
+            </dl>
+            <button type="button" class="btn quiet sm" id="pj-seed">New seed</button>
+            <p class="small muted" id="pj-tsne-note"></p>
+          </div>
+        </section>
+
+        <section class="panel pj-sel" aria-labelledby="pj-sel-h">
+          <div class="panel-title"><span id="pj-sel-h">Selected point</span><button type="button" class="btn quiet sm" id="pj-clear" hidden>Clear</button></div>
+          <p class="small muted" id="pj-sel-empty">Click a point to list its 10 nearest neighbours in the original space.</p>
+          <div id="pj-sel-body" hidden>
+            <div class="pj-sel-head">
+              <canvas id="pj-digit" role="img" hidden></canvas>
+              <div class="pj-sel-text"><b id="pj-sel-label"></b><span class="small muted" id="pj-sel-meta"></span></div>
+            </div>
+            <div class="seg pj-metric" role="group" aria-label="Distance in the original space">
+              <button type="button" data-metric="cosine" aria-pressed="true">Cosine</button>
+              <button type="button" data-metric="euclidean" aria-pressed="false">Euclidean</button>
+            </div>
+            <ol class="pj-nn" id="pj-nn" aria-label="Nearest neighbours, closest first"></ol>
+          </div>
+        </section>
+      </div>
+
+      <div class="pj-main">
+        <p class="small muted pj-status" id="pj-status" role="status">Loading data…</p>
+        <div class="plot pj-plot" id="pj-plot">
+          <canvas id="pj-canvas" tabindex="0" role="img" aria-label="Scatter plot"></canvas>
+          <div class="pj-tip" id="pj-tip" hidden></div>
+          <p class="pj-empty" id="pj-empty" hidden>Paste vectors on the left and press Load data.</p>
+          <div class="pj-zoom" role="group" aria-label="Zoom">
+            <button type="button" class="btn sm icon" id="pj-zin" aria-label="Zoom in">+</button>
+            <button type="button" class="btn sm icon" id="pj-zout" aria-label="Zoom out">−</button>
+            <button type="button" class="btn sm" id="pj-fit">Fit</button>
+          </div>
+        </div>
+        <div class="pj-legend" id="pj-legend" role="group" aria-label="Groups. Press a group to focus on it."></div>
+        <p class="fig pj-caption" id="pj-caption"></p>
+        <p class="small pj-source" id="pj-source"></p>
+      </div>
+    </div>
+    <p class="sr-only" id="pj-live" aria-live="polite"></p>
+  </div>
+
+  <Fragment slot="notes">
+    <p>Each row of the data is one point in many dimensions. PCA finds the directions along which the data varies most and shows the points on two of them. It is a plain rotation, so distances along the axes mean something, and the explained-variance readout says how much of the spread the two axes keep.</p>
+    <p>t-SNE bends space to keep neighbours together. It turns distances into the probability that two points are neighbours, then moves 2D points until their probabilities match. Early exaggeration pulls groups tight in the first 250 iterations, then they spread out. The axes carry no meaning, and the gaps between groups are not distances. Perplexity sets how many neighbours each point pays attention to, so try a small value and a large one.</p>
+    <p>The neighbour list uses the original vectors, not the 2D picture. A pair that looks close in 2D can be far apart in the original space, and the reverse.</p>
+    <p>Iris is Fisher's 150 flowers and Digits is 1,797 handwritten digits stored as 8 by 8 images. Both come from the UCI Machine Learning Repository through scikit-learn. Words is about 550 common English words that I sorted by hand into 10 groups. Their vectors are the real output of <code>minishlab/potion-base-8M</code>, a small static embedding model under the MIT licence, with 256 dimensions stored as int8. Each word is a single token in that model, so no vector is an average. The files are built by <code>scripts/projector-iris.py</code>, <code>scripts/projector-digits.py</code> and <code>scripts/projector-words.py</code>.</p>
+    <p>PCA is power iteration with deflation. t-SNE is the exact O(n²) algorithm of the 2008 paper, with momentum, gains and early exaggeration. Both are written for this lab without a library. The seed fixes the starting positions, so the same seed gives the same layout.</p>
+  </Fragment>
+</Lab>
+
+<script>
+  import { init } from '../../labs/projector/main';
+  init();
+</script>
+
+<style>
+  .pj-intro { margin-top: calc(-1 * var(--s4)); margin-bottom: var(--s4); }
+  .pj-lab { display: grid; gap: var(--s4); }
+
+  /* ---------- toolbar ---------- */
+  .pj-bar { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s5); }
+  .pj-bar .field { min-width: 0; }
+  .pj-f-dataset { flex: 0 1 190px; min-width: min(100%, 150px); }
+  .pj-f-colour { flex: 0 1 190px; min-width: min(100%, 150px); }
+  .pj-f-search { flex: 1 1 220px; max-width: 360px; }
+  .pj-f-search > span { align-items: baseline; }
+
+  /* ---------- layout ---------- */
+  .pj-grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
+  .pj-side { min-width: 0; }
+  .pj-main { min-width: 0; }
+  @media (max-width: 900px) { .pj-main { order: -1; } }
+  .pj-status { margin: 0 0 var(--s2); min-height: 1.4em; }
+  .pj-status[hidden] { display: none; }
+
+  /* ---------- plot ---------- */
+  .pj-plot { aspect-ratio: 4 / 3; min-height: 280px; touch-action: pan-y; }
+  @media (max-width: 560px) { .pj-plot { aspect-ratio: 1 / 1; } }
+  .pj-plot canvas { cursor: grab; touch-action: pan-y; }
+  .pj-plot canvas:active { cursor: grabbing; }
+  .pj-plot canvas:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; border-radius: var(--r-card); }
+  .pj-tip { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; padding: 3px 8px; border-radius: 6px; background: var(--ink); color: var(--paper); font: 0.75rem/1.4 var(--font-mono); white-space: nowrap; }
+  .pj-tip[hidden] { display: none; }
+  .pj-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: var(--s6); text-align: center; color: var(--ink-3); }
+  .pj-empty[hidden] { display: none; }
+  .pj-zoom { position: absolute; top: var(--s2); right: var(--s2); display: flex; gap: var(--s1); z-index: 1; }
+  .pj-zoom .btn { background: color-mix(in srgb, var(--surface) 92%, transparent); }
+  .pj-caption { margin-top: var(--s3); }
+  .pj-source { margin: var(--s2) 0 0; color: var(--ink-2); }
+  .pj-source .muted { display: inline; }
+
+  /* ---------- legend ---------- */
+  .pj-legend { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+  .pj-legend:empty { display: none; }
+  .pj-lab :global(.pj-legend .mk) { width: 12px; height: 12px; flex: none; }
+  .pj-lab :global(.mk.c1) { fill: var(--c1); }
+  .pj-lab :global(.mk.c2) { fill: var(--c2); }
+  .pj-lab :global(.mk.c3) { fill: var(--c3); }
+  .pj-lab :global(.mk.c4) { fill: var(--c4); }
+  .pj-lab :global(.mk.c5) { fill: var(--c5); }
+  .pj-lab :global(.mk.c6) { fill: var(--c6); }
+
+  /* ---------- settings ---------- */
+  .pj-axes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s3); }
+  .pj-var, .pj-iter { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s2); margin: var(--s4) 0 var(--s3); }
+  .pj-var > div, .pj-iter > div { display: grid; gap: 2px; padding: var(--s2) var(--s3); border-radius: var(--r-control); background: transparent; border: 1px solid var(--rule); }
+  .pj-lab :global(.pj-var > div.on) { background: var(--sunken); border-color: var(--rule-strong); }
+  .pj-var dt, .pj-iter dt { font-size: 0.75rem; color: var(--ink-3); line-height: 1.3; }
+  .pj-var dd, .pj-iter dd { margin: 0; font-family: var(--font-mono); font-size: 1.0625rem; font-weight: 500; }
+  .pj-iter dd.key { color: var(--accent); }
+  .pj-lr, .pj-run { margin-top: var(--s4); }
+  .pj-iter { margin-bottom: var(--s2); }
+  #pj-tsne .btn.quiet.sm { margin-bottom: var(--s2); }
+
+  /* ---------- your data ---------- */
+  #pj-custom .field { margin-bottom: var(--s2); }
+  #pj-custom textarea { font-family: var(--font-mono); font-size: 0.8125rem; white-space: pre; overflow: auto; }
+  #pj-custom .row { margin-top: var(--s3); }
+  .pj-file { position: relative; margin-bottom: var(--s3); cursor: pointer; }
+  .pj-file:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pj-error { margin: var(--s3) 0 0; border-left: 3px solid var(--bad); color: var(--ink); }
+  .pj-error[hidden] { display: none; }
+
+  /* ---------- selection ---------- */
+  .pj-sel-head { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
+  .pj-sel-text { display: grid; gap: 2px; min-width: 0; }
+  .pj-sel-text b { font-family: var(--font-mono); font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; }
+  .pj-sel-text .muted { overflow-wrap: anywhere; }
+  #pj-digit { width: 80px; height: 80px; flex: none; image-rendering: pixelated; border: 1px solid var(--rule-strong); border-radius: 4px; background: #fff; }
+  #pj-digit[hidden] { display: none; }
+  .pj-metric { margin-bottom: var(--s2); }
+  .pj-nn { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+  .pj-lab :global(.pj-nb) { display: flex; align-items: center; gap: var(--s2); width: 100%; min-height: 32px; padding: 4px var(--s2); border: 0; border-radius: 6px; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font-size: 0.875rem; }
+  .pj-lab :global(.pj-nb:hover) { background: var(--hover); }
+  .pj-lab :global(.pj-nb .rank) { flex: none; width: 1.25rem; color: var(--ink-3); font-family: var(--font-mono); font-size: 0.75rem; text-align: right; }
+  .pj-lab :global(.pj-nb .name) { flex: 1; min-width: 0; display: flex; flex-direction: column; font-family: var(--font-mono); overflow-wrap: anywhere; }
+  .pj-lab :global(.pj-nb .grp) { color: var(--ink-3); font-family: var(--font-ui); font-size: 0.75rem; }
+  .pj-lab :global(.pj-nb .dist) { flex: none; color: var(--ink-3); font-family: var(--font-mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .pj-lab :global(.pj-thumb) { flex: none; width: 28px; height: 28px; image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+</style>
