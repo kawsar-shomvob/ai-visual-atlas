@@ -1,0 +1,174 @@
+---
+import Lab from '../../layouts/Lab.astro';
+import { PRESETS } from '../../labs/backprop/logic';
+---
+<Lab slug="backprop">
+  <div class="bp" id="bp">
+    <noscript><p class="callout">This lab computes gradients in your browser, so it needs JavaScript.</p></noscript>
+
+    <section class="panel" aria-labelledby="bp-h-expr">
+      <h3 class="panel-title" id="bp-h-expr">Expression</h3>
+      <div class="bp-presets" role="group" aria-label="Presets">
+        {PRESETS.map((p) => <button class="btn sm" type="button" data-preset={p.id} aria-pressed="false">{p.label}</button>)}
+      </div>
+      <p class="small muted bp-note" id="bp-note"></p>
+      <div class="field">
+        <span><label for="bp-src">Edit the expression</label></span>
+        <textarea id="bp-src" class="mono" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="bp-help bp-err"></textarea>
+      </div>
+      <p class="bp-err small" id="bp-err" hidden></p>
+      <p class="micro muted" id="bp-help">Use + − * / ^ and the functions tanh, relu, sigmoid, exp, log and pow(x, 2). Name a line with =, as in e = a * b. The last line is the output. Every other name becomes a leaf.</p>
+    </section>
+
+    <div class="panel bp-bar">
+      <div class="bp-buttons" role="group" aria-label="Walk through the graph">
+        <button class="btn" type="button" id="bp-fwd">Forward step</button>
+        <button class="btn" type="button" id="bp-bwd">Backward step</button>
+        <button class="btn" type="button" id="bp-all">Run all</button>
+        <button class="btn quiet" type="button" id="bp-clear">Reset grads</button>
+      </div>
+      <p class="small muted num" id="bp-progress"></p>
+    </div>
+
+    <div class="callout bp-readout" aria-live="polite" aria-atomic="true">
+      <p class="bp-phase" id="bp-phase"></p>
+      <p class="bp-line mono" id="bp-line"></p>
+      <p class="bp-why small" id="bp-why"></p>
+    </div>
+
+    <figure class="bp-figure">
+      <div class="plot">
+        <div class="bp-scroll" id="bp-scroll" tabindex="0" role="region" aria-label="Computation graph. Scrolls sideways when wide.">
+          <svg id="bp-svg" class="bp-svg" role="img"></svg>
+        </div>
+      </div>
+      <figcaption class="fig"><b>Fig. 1</b> Computation graph. Values flow left to right and gradients flow right to left. The red-orange outline is the node being worked on. The dashed outline is the node whose gradient was just updated.</figcaption>
+    </figure>
+
+    <details class="bp-details">
+      <summary>Show the graph as a table</summary>
+      <div class="bp-table-wrap">
+        <table class="table">
+          <thead><tr><th>Node</th><th>Operation</th><th>Inputs</th><th class="r">Value</th><th class="r">Gradient</th></tr></thead>
+          <tbody id="bp-table"></tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="lab-grid even bp-lower">
+      <section class="panel" aria-labelledby="bp-h-leaves">
+        <h3 class="panel-title" id="bp-h-leaves"><span>Leaves</span><button class="btn quiet sm" type="button" id="bp-reset-values">Reset values</button></h3>
+        <div class="bp-leaves-wrap">
+          <table class="table bp-leaves">
+            <thead><tr><th>Leaf</th><th>Value</th><th class="c">Trainable</th><th class="r">Grad</th></tr></thead>
+            <tbody id="bp-leaves"></tbody>
+          </table>
+        </div>
+        <p class="small muted" id="bp-leaves-note" hidden>This expression has no variables. Numbers you type are constants.</p>
+      </section>
+
+      <section class="panel" aria-labelledby="bp-h-desc">
+        <h3 class="panel-title" id="bp-h-desc">Descent</h3>
+        <div class="bp-desc">
+          <div class="field">
+            <span><label for="bp-lr">Learning rate</label><output id="bp-lr-out" for="bp-lr">0.02</output></span>
+            <input id="bp-lr" type="range" min="-3" max="0" step="0.01" value="-1.7" />
+          </div>
+          <div class="bp-desc-row">
+            <button class="btn" type="button" id="bp-descent">Descent step</button>
+            <p class="small mono bp-loss" id="bp-loss"></p>
+          </div>
+          <figure class="bp-figure">
+            <div class="plot bp-chart-wrap">
+              <svg id="bp-chart" role="img" aria-label="Line chart of the output value after each descent step"></svg>
+            </div>
+            <figcaption class="fig"><b>Fig. 2</b> Output value after each descent step</figcaption>
+          </figure>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <Fragment slot="notes">
+    <p>Every box in the graph is one small operation. The forward pass computes each value from the values of its inputs, left to right.</p>
+    <p>The chain rule says how a change travels along a chain of operations: multiply the local derivatives along the way. Each backward step does one multiplication, the local derivative of a node with respect to one input times the gradient already known for that node.</p>
+    <p>When a value feeds two nodes, the gradients from both paths add up, because a change in that value reaches the output by both routes. Try a*a + a: the gradient of a is 2a + 1.</p>
+    <p>We go backward because every gradient we want is the gradient of one output. Starting at the output and moving toward the leaves reuses each node's gradient for everything to its left. Going forward would repeat the work once for each leaf.</p>
+    <p>A descent step then moves each trainable leaf against its gradient, data −= learning rate × grad, which lowers the output when the step is small enough. The starting values in the presets are illustrative, the arithmetic is exact.</p>
+  </Fragment>
+</Lab>
+<script>
+  import { init } from '../../labs/backprop/main';
+  init();
+</script>
+
+<style>
+  .bp { display: grid; gap: var(--s4); }
+  .bp figure { margin: 0; display: grid; gap: var(--s2); min-width: 0; }
+  .bp .panel-title { margin-bottom: var(--s3); }
+
+  /* expression */
+  .bp-presets { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .bp-note { margin-top: var(--s3); min-height: 1.5em; }
+  .bp .field { margin-top: var(--s3); }
+  .bp textarea { font-size: 0.9375rem; line-height: 1.5; min-height: 92px; }
+  .bp textarea[aria-invalid='true'] { border-color: var(--bad); }
+  .bp-err { margin-top: var(--s2); color: var(--bad); }
+  #bp-help { margin-top: var(--s2); max-width: 76ch; }
+
+  /* controls and readout */
+  .bp-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); }
+  .bp-buttons { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .bp-readout { display: grid; gap: var(--s1); min-height: 8rem; align-content: start; }
+  .bp-phase { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); }
+  .bp-line { font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; line-height: 1.5; }
+  .bp-why { color: var(--ink-2); max-width: 90ch; }
+
+  /* graph */
+  .bp-scroll { overflow-x: auto; overflow-y: hidden; }
+  .bp :global(.bp-svg) { display: block; width: auto; height: auto; max-width: none; }
+  .bp :global(.bp-edge) { fill: none; stroke: var(--ink-3); stroke-opacity: 0.5; stroke-width: 1.5; }
+  .bp :global(.bp-edge.lit), .bp :global(.bp-edge.done) { stroke: var(--ink-2); stroke-opacity: 0.85; }
+  .bp :global(.bp-edge.cur) { stroke: var(--accent); stroke-opacity: 1; stroke-width: 2.5; }
+  .bp :global(.bp-edge-label) { font: 500 11px var(--font-mono); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+  .bp :global(.bp-box) { fill: var(--surface); stroke: var(--rule-strong); stroke-width: 1; }
+  .bp :global(.bp-node.leaf .bp-box), .bp :global(.bp-node.const .bp-box) { fill: var(--sunken); }
+  .bp :global(.bp-node.root .bp-box) { stroke: var(--ink-2); stroke-width: 1.5; }
+  .bp :global(.bp-node.cur .bp-box) { stroke: var(--accent); stroke-width: 2.5; }
+  .bp :global(.bp-node.tgt .bp-box) { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 3; }
+  .bp :global(.bp-name) { font: 500 12px var(--font-mono); fill: var(--ink); }
+  .bp :global(.bp-op), .bp :global(.bp-tag) { font: 12px var(--font-mono); fill: var(--ink-2); }
+  .bp :global(.bp-tag) { font-size: 10px; fill: var(--ink-3); }
+  .bp :global(.bp-lab) { font: 10px var(--font-mono); fill: var(--ink-3); }
+  .bp :global(.bp-val) { font: 12px var(--font-mono); fill: var(--ink); }
+  .bp :global(.bp-val.none) { fill: var(--ink-3); }
+  .bp :global(.bp-node.pending .bp-val:not(.bp-grad)) { fill: var(--ink-3); }
+  .bp :global(.bp-strip) { stroke-width: 3; stroke-linecap: round; }
+  .bp :global(.bp-strip.pos) { stroke: var(--pos); }
+  .bp :global(.bp-strip.neg) { stroke: var(--neg); }
+  .bp :global(.bp-strip.zero) { stroke: var(--rule-strong); }
+
+  .bp-details summary { cursor: pointer; font-size: 0.875rem; color: var(--ink-2); width: fit-content; padding-block: var(--s1); }
+  .bp-table-wrap { overflow-x: auto; margin-top: var(--s2); background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r-card); }
+
+  /* lower panels */
+  .bp-lower { align-items: start; }
+  .bp-leaves-wrap { overflow-x: auto; }
+  .bp-leaves :global(th), .bp-leaves :global(td) { padding: var(--s1) var(--s2); vertical-align: middle; }
+  .bp-leaves :global(.c) { text-align: center; }
+  .bp-leaves :global(input[type='checkbox']) { display: block; margin-inline: auto; }
+  .bp-leaves :global(td input[type='number']) { min-width: 88px; min-height: 32px; padding: var(--s1) var(--s2); }
+  .bp-leaves :global(td input[type='number'][aria-invalid='true']) { border-color: var(--bad); }
+  .bp-leaves :global(.num) { white-space: nowrap; }
+  .bp :global(.table tbody th) { font-size: 0.875rem; font-weight: 400; color: var(--ink); border-bottom: 1px solid var(--rule); vertical-align: middle; }
+  .bp :global(.table td) { vertical-align: middle; }
+  .bp-desc { display: grid; gap: var(--s4); }
+  .bp-desc-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s4); }
+  .bp-loss { overflow-wrap: anywhere; }
+  .bp-chart-wrap { height: 150px; }
+  .bp :global(.bp-trace) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .bp :global(.bp-pt) { fill: var(--ink); }
+  .bp :global(.bp-pt.last) { fill: var(--accent); }
+  .bp :global(.bp-gridline) { stroke: var(--rule); stroke-width: 1; }
+  .bp :global(.bp-tick) { font: 10px var(--font-mono); fill: var(--ink-3); }
+</style>
