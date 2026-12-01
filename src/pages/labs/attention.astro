@@ -1,0 +1,400 @@
+---
+import Lab from '../../layouts/Lab.astro';
+---
+<Lab slug="attention">
+  <div class="atl">
+    <p class="atl-intro">Follow one sentence through scaled dot-product self-attention in six steps. Every number is on screen. Select a token name in any matrix to focus on its row.</p>
+
+    <div class="atl-tabs">
+      <div class="seg" role="tablist" aria-label="Lab mode">
+        <button type="button" role="tab" id="atl-tab-scratch" data-atl-tab="scratch" aria-selected="true" aria-controls="atl-mode-scratch">From scratch</button>
+        <button type="button" role="tab" id="atl-tab-gpt2" data-atl-tab="gpt2" aria-selected="false" tabindex="-1" aria-controls="atl-mode-gpt2">Real GPT-2 heads</button>
+      </div>
+    </div>
+
+    <!-- ======================= From scratch ======================= -->
+    <div id="atl-mode-scratch" role="tabpanel" aria-labelledby="atl-tab-scratch" class="atl-mode">
+      <p class="callout atl-warn" role="note"><b>The weights here are random and untrained.</b> The numbers show how attention is computed, not what any word means. The Real GPT-2 heads tab shows maps from a trained model.</p>
+
+      <div class="lab-grid atl-grid">
+        <div class="atl-rail atl-sticky">
+          <section class="panel atl-controls" aria-labelledby="atl-controls-h">
+            <div class="panel-title">
+              <h2 id="atl-controls-h" class="atl-h2">Controls</h2>
+              <button type="button" class="btn quiet sm" id="atl-reset">Reset</button>
+            </div>
+
+            <div class="field">
+              <label for="atl-text"><span>Sentence</span></label>
+              <input id="atl-text" type="text" autocomplete="off" spellcheck="false" maxlength="240" aria-describedby="atl-count" />
+              <p class="micro muted"><output id="atl-count" for="atl-text"></output></p>
+            </div>
+
+            <div class="field">
+              <label for="atl-seed"><span>Seed</span></label>
+              <div class="atl-seedrow">
+                <input id="atl-seed" type="number" min="0" max="999999" step="1" inputmode="numeric" />
+                <button type="button" class="btn" id="atl-shuffle">Reshuffle</button>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="atl-dk"><span>d<sub>k</sub>, size of each query and key</span><output id="atl-dk-out" for="atl-dk" class="val"></output></label>
+              <input id="atl-dk" type="range" min="2" max="64" step="1" aria-describedby="atl-dk-hint" />
+              <p class="micro muted" id="atl-dk-hint"></p>
+            </div>
+
+            <div class="field">
+              <span id="atl-heads-l">Heads</span>
+              <div class="seg" role="group" aria-labelledby="atl-heads-l" id="atl-heads">
+                <button type="button" data-heads="1" aria-pressed="true">1</button>
+                <button type="button" data-heads="2" aria-pressed="false">2</button>
+                <button type="button" data-heads="4" aria-pressed="false">4</button>
+              </div>
+            </div>
+
+            <div class="atl-checks">
+              <label class="check"><input type="checkbox" id="atl-scale" checked /><span>Scale by &radic;d<sub>k</sub></span></label>
+              <label class="check"><input type="checkbox" id="atl-causal" /><span>Causal mask</span></label>
+            </div>
+          </section>
+
+          <section class="panel atl-statspanel" aria-labelledby="atl-stats-h">
+            <div class="panel-title"><h2 id="atl-stats-h" class="atl-h2">Focused row</h2></div>
+            <div class="atl-stats" id="atl-stats" aria-live="polite" aria-atomic="true"></div>
+          </section>
+        </div>
+
+        <div class="atl-steps" id="atl-steps">
+          <p class="callout" id="atl-empty" hidden>Type a sentence to start. Words and punctuation marks become tokens.</p>
+
+          <p class="atl-legend small muted">
+            <span class="atl-sw p" aria-hidden="true"></span> positive
+            <span class="atl-sw n" aria-hidden="true"></span> negative.
+            A stronger colour means a larger magnitude. Each matrix has its own scale.
+          </p>
+
+          <div class="atl-headbar panel" id="atl-headbar" hidden>
+            <span class="small" id="atl-headbar-l">Head shown in steps 2 to 6</span>
+            <div class="seg" data-head-buttons role="group" aria-labelledby="atl-headbar-l"></div>
+          </div>
+
+          <section class="panel atl-step" aria-labelledby="atl-h1">
+            <header class="atl-step-head">
+              <span class="atl-num" aria-hidden="true">1</span>
+              <div>
+                <h2 id="atl-h1" class="atl-step-title">Embed each token</h2>
+                <p class="atl-eq">X = one row of d<sub>model</sub> = 8 numbers per token</p>
+              </div>
+              <span class="tag" id="atl-t1"></span>
+            </header>
+            <p class="atl-say">A hash of the word and the seed gives 8 numbers. The same word always gets the same row. A trained model learns these rows.</p>
+            <div id="atl-s1"></div>
+          </section>
+
+          <section class="panel atl-step" aria-labelledby="atl-h2">
+            <header class="atl-step-head">
+              <span class="atl-num" aria-hidden="true">2</span>
+              <div>
+                <h2 id="atl-h2" class="atl-step-title">Project to queries, keys and values</h2>
+                <p class="atl-eq">Q = X W<sub>q</sub> &nbsp; K = X W<sub>k</sub> &nbsp; V = X W<sub>v</sub></p>
+              </div>
+              <span class="tag" id="atl-t2"></span>
+            </header>
+            <p class="atl-say">Three weight matrices turn each row of X into a query (what the token looks for), a key (what it offers) and a value (what it passes on).</p>
+            <div id="atl-s2"></div>
+            <details class="atl-details" id="atl-weights">
+              <summary>Show the weight matrices</summary>
+              <p class="small muted">Random numbers, 8 rows by d<sub>k</sub> columns each. Row i of Q is row i of X times W<sub>q</sub>.</p>
+              <div id="atl-s2w"></div>
+            </details>
+          </section>
+
+          <section class="panel atl-step" aria-labelledby="atl-h3">
+            <header class="atl-step-head">
+              <span class="atl-num" aria-hidden="true">3</span>
+              <div>
+                <h2 id="atl-h3" class="atl-step-title">Score every query against every key</h2>
+                <p class="atl-eq" id="atl-eq3"></p>
+              </div>
+              <span class="tag" id="atl-t3"></span>
+            </header>
+            <p class="atl-say">Each score is one query dotted with one key. A large positive score means a strong match. Dividing by &radic;d<sub>k</sub> keeps the scores a steady size as d<sub>k</sub> grows.</p>
+            <div id="atl-s3"></div>
+            <div id="atl-s3c"></div>
+          </section>
+
+          <section class="panel atl-step" aria-labelledby="atl-h4">
+            <header class="atl-step-head">
+              <span class="atl-num" aria-hidden="true">4</span>
+              <div>
+                <h2 id="atl-h4" class="atl-step-title">Apply the mask</h2>
+                <p class="atl-eq">masked = scores, with later keys set to &minus;&infin;</p>
+              </div>
+              <span class="tag" id="atl-t4"></span>
+            </header>
+            <p class="atl-say" id="atl-mask-note"></p>
+            <label class="check atl-check2"><input type="checkbox" id="atl-causal-2" /><span>Causal mask</span></label>
+            <div id="atl-s4"></div>
+          </section>
+
+          <section class="panel atl-step" aria-labelledby="atl-h5">
+            <header class="atl-step-head">
+              <span class="atl-num" aria-hidden="true">5</span>
+              <div>
+                <h2 id="atl-h5" class="atl-step-title">Softmax gives the attention weights</h2>
+                <p class="atl-eq">A = softmax(masked), one row at a time</p>
+              </div>
+              <span class="tag" id="atl-t5"></span>
+            </header>
+            <p class="atl-say">Softmax turns each row into positive weights that sum to 1. A row says how much one token reads from every token.</p>
+            <div id="atl-s5"></div>
+            <div id="atl-s5v"></div>
+            <div id="atl-s5h"></div>
+          </section>
+
+          <section class="panel atl-step" aria-labelledby="atl-h6">
+            <header class="atl-step-head">
+              <span class="atl-num" aria-hidden="true">6</span>
+              <div>
+                <h2 id="atl-h6" class="atl-step-title">Mix the values</h2>
+                <p class="atl-eq">Z = A V</p>
+              </div>
+              <span class="tag" id="atl-t6"></span>
+            </header>
+            <p class="atl-say">Each output row is the sum of all value rows, weighted by that token's row of A.</p>
+            <div id="atl-s6"></div>
+            <p class="callout small" id="atl-s6c"></p>
+          </section>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================= Real GPT-2 heads ======================= -->
+    <div id="atl-mode-gpt2" role="tabpanel" aria-labelledby="atl-tab-gpt2" class="atl-mode" hidden>
+      <p class="callout atl-real" role="note"><b>Real data.</b> <span id="g2-source">Attention maps saved from a run of GPT-2 small.</span> GPT-2 reads left to right, so each token sees only itself and earlier tokens.</p>
+
+      <div class="lab-grid atl-grid">
+        <div class="atl-rail">
+          <section class="panel atl-controls" id="g2-controls" aria-labelledby="g2-controls-h" hidden>
+            <div class="panel-title"><h2 id="g2-controls-h" class="atl-h2">Controls</h2></div>
+
+            <fieldset class="atl-fs">
+              <legend class="small">Prompt</legend>
+              <div class="atl-opts" id="g2-prompts"></div>
+            </fieldset>
+
+            <div class="field">
+              <label for="g2-layer"><span>Layer</span><output id="g2-layer-out" for="g2-layer" class="val"></output></label>
+              <input id="g2-layer" type="range" min="0" max="11" step="1" value="4" />
+            </div>
+            <div class="field">
+              <label for="g2-head"><span>Head</span><output id="g2-head-out" for="g2-head" class="val"></output></label>
+              <input id="g2-head" type="range" min="0" max="11" step="1" value="11" />
+            </div>
+
+            <div class="atl-notable-wrap">
+              <p class="small atl-notable-t">Heads worth a look</p>
+              <div id="g2-notable"></div>
+              <p class="micro muted">L is the layer and H is the head, both counted from 0. The number is the score measured in this run.</p>
+            </div>
+          </section>
+
+          <section class="panel atl-statspanel" aria-labelledby="g2-stats-h">
+            <div class="panel-title"><h2 id="g2-stats-h" class="atl-h2">Focused row</h2></div>
+            <div class="atl-stats" id="g2-stats" aria-live="polite" aria-atomic="true"><p class="small muted">Loading.</p></div>
+          </section>
+        </div>
+
+        <div class="atl-steps" id="g2-main" hidden>
+          <section class="panel atl-step" aria-labelledby="g2-title">
+            <header class="atl-step-head atl-step-head2">
+              <div>
+                <h2 id="g2-title" class="atl-step-title"></h2>
+                <p class="atl-eq">weights = softmax(QK<sup>T</sup> &divide; &radic;d<sub>k</sub> + causal mask), saved from GPT-2</p>
+              </div>
+              <span class="tag" id="g2-title-tag"></span>
+            </header>
+            <p class="atl-say">A dot before a token (for example <span class="mono"><i class="sp">&middot;</i>animal</span>) marks the space that GPT-2 keeps inside the token. Select a token name to focus its row.</p>
+            <div id="g2-map"></div>
+          </section>
+          <section class="panel atl-step" aria-label="Arcs and bars for the focused token">
+            <div id="g2-view"></div>
+          </section>
+          <section class="panel atl-step" aria-label="All heads in this layer">
+            <div id="g2-minis"></div>
+          </section>
+        </div>
+        <div class="callout atl-status" id="g2-status" role="status">Loading the GPT-2 maps.</div>
+      </div>
+    </div>
+
+    <noscript><p class="callout">This lab needs JavaScript. The numbers are computed in your browser.</p></noscript>
+  </div>
+
+  <Fragment slot="notes">
+    <p>Each token becomes three vectors: a query (what it looks for), a key (what it offers) and a value (what it passes on). A score is one query dotted with one key, and a softmax turns each row of scores into weights that sum to 1. Scores are divided by &radic;d<sub>k</sub> because a dot product of d<sub>k</sub> random numbers grows like &radic;d<sub>k</sub>, and large scores push the softmax toward a single weight of 1, where the gradient is almost zero. A causal mask hides later tokens, so a model that predicts the next word cannot read it. Several heads repeat the steps with different weights, so each head can look for its own pattern before the outputs are joined side by side.</p>
+    <p>From scratch uses a seeded random generator, so the same seed gives the same numbers. Real GPT-2 heads shows attention maps saved from a run of GPT-2 small (124M parameters) with PyTorch and transformers, made by <code>scripts/attention-gpt2.py</code>. The head scores come from that same run: previous token and first token over all four prompts, induction on the repeated-phrase prompt. No start token was added to the prompts.</p>
+  </Fragment>
+</Lab>
+
+<script>
+  import { init } from '../../labs/attention/main';
+  init();
+</script>
+
+<style is:global>
+  /* Attention lab. All selectors start with .atl, .hm, .sv or .mini so they cannot touch other pages. */
+  .atl, .atl-mode, .atl-rail, .atl-controls, .atl-steps, .atl-step, .atl-statspanel { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .atl, .atl-mode { gap: var(--s4); }
+  .atl > *, .atl-mode > *, .atl-rail > *, .atl-steps > *, .atl-step > * { min-width: 0; }
+  .atl-intro { max-width: 64ch; color: var(--ink-2); }
+  .atl-tabs { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; }
+  .atl-grid { align-items: start; }
+  .atl-rail { gap: var(--s4); min-width: 0; }
+  @media (min-width: 901px) {
+    .atl-sticky { position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow-y: auto; padding: 2px; margin: -2px; }
+  }
+  .atl-controls { gap: var(--s4); }
+  .atl-controls .panel-title, .atl-statspanel .panel-title { margin-bottom: 0; }
+  .atl-statspanel .panel-title { margin-bottom: var(--s3); }
+  .atl-h2 { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); line-height: 1.4; }
+  .atl-seedrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s2); }
+  .atl-checks { display: grid; gap: var(--s2); }
+  .atl-controls .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .atl-headbar .seg { display: inline-flex; }
+  .atl-controls .field sub, .atl-say sub, .atl-eq sub { font-size: 0.75em; line-height: 0; }
+  .atl-fs { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s2); }
+  .atl-fs legend { padding: 0; margin-bottom: var(--s2); color: var(--ink-2); }
+  .atl-opts { display: grid; gap: var(--s2); }
+  .atl-opt { display: flex; align-items: flex-start; gap: var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--r-control); cursor: pointer; font-size: 0.8125rem; line-height: 1.4; background: var(--surface); }
+  .atl-opt:hover { border-color: var(--rule-strong); }
+  .atl-opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .atl-opt input { margin-top: 2px; flex: none; }
+  .atl-notable-wrap { display: grid; gap: var(--s2); }
+  .atl-notable-t { color: var(--ink-2); }
+  .atl-notable-h { font-size: 0.75rem; color: var(--ink-3); margin-bottom: var(--s1); }
+  .atl-notable { margin-bottom: var(--s2); }
+  .atl-chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+
+  /* stats */
+  .atl-stats { display: grid; gap: var(--s2); }
+  .atl-stats-h { font-size: 0.8125rem; color: var(--ink-2); }
+  .atl-dl { margin: 0; display: grid; gap: var(--s1); }
+  .atl-dl > div { display: flex; justify-content: space-between; gap: var(--s3); font-size: 0.8125rem; border-bottom: 1px solid var(--rule); padding-bottom: var(--s1); }
+  .atl-dl dt { color: var(--ink-3); }
+  .atl-dl dd { margin: 0; text-align: right; }
+
+  /* steps */
+  .atl-steps { gap: var(--s4); min-width: 0; }
+  .atl-steps[data-empty] .atl-step, .atl-steps[data-empty] .atl-legend, .atl-steps[data-empty] .atl-headbar { display: none; }
+  .atl-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+  .atl-legend .atl-sw + .atl-sw, .atl-legend .atl-sw:nth-of-type(2) { margin-left: var(--s2); }
+  .atl-sw { position: relative; display: inline-block; width: 22px; height: 12px; border-radius: 3px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+  .atl-sw::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--pos); opacity: 0.5; }
+  .atl-sw.n::before { background: var(--neg); }
+  .atl-headbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s3) var(--s4); }
+  .atl-step { gap: var(--s3); min-width: 0; }
+  .atl-step-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s3); align-items: start; }
+  .atl-step-head2 { grid-template-columns: minmax(0, 1fr) auto; }
+  .atl-num { display: grid; place-items: center; width: 28px; height: 28px; border-radius: var(--r-control); background: var(--sunken); font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-2); }
+  .atl-step-title { font-family: var(--font-ui); font-size: 1.0625rem; font-weight: 500; letter-spacing: 0; line-height: 1.3; padding-top: 2px; }
+  .atl-eq { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--ink-2); margin-top: var(--s1); overflow-wrap: anywhere; }
+  .atl-say { color: var(--ink-2); font-size: 0.9375rem; max-width: 66ch; }
+  .atl-check2 { width: fit-content; }
+  .atl-details { border-top: 1px solid var(--rule); padding-top: var(--s3); }
+  .atl-details summary { cursor: pointer; font-size: 0.875rem; color: var(--ink-2); width: fit-content; }
+  .atl-details[open] summary { margin-bottom: var(--s2); }
+  .atl-details > div { margin-top: var(--s3); }
+  .atl-status { margin: 0; }
+  .atl-focus-name { color: var(--accent); }
+
+  /* heatmap tables */
+  .hm-wrap { overflow-x: auto; max-width: 100%; border-radius: var(--r-control); padding-bottom: 2px; }
+  .hm-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .hm { border-collapse: separate; border-spacing: 2px; font-family: var(--font-mono); font-size: 0.75rem; margin: 0; }
+  .hm th, .hm td { padding: 0; font-weight: 400; }
+  .hm .hm-corner { font-size: 0.625rem; color: var(--ink-3); text-align: left; vertical-align: bottom; padding: 0 var(--s2) var(--s1) 0; line-height: 1.25; white-space: nowrap; }
+  .hm .hm-col { color: var(--ink-3); font-size: 0.6875rem; text-align: center; padding-bottom: var(--s1); vertical-align: bottom; }
+  .hm .hm-col.v { padding-bottom: var(--s2); }
+  .hm .hm-col.v span { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; color: var(--ink-2); font-size: 0.75rem; }
+  .hm .hm-groups th { font-size: 0.6875rem; color: var(--ink-2); text-align: left; padding: 0 0 var(--s1) var(--s1); border-bottom: 1px solid var(--rule-strong); white-space: nowrap; }
+  .hm .hm-row { text-align: right; padding-right: var(--s2); white-space: nowrap; }
+  .hm .hm-rb { font: inherit; color: var(--ink-2); background: none; border: 0; padding: 2px var(--s1); border-radius: 4px; }
+  .hm button.hm-rb { cursor: pointer; }
+  .hm button.hm-rb:hover { color: var(--ink); background: var(--hover); }
+  .hm tr.is-focus .hm-rb { color: var(--accent); font-weight: 500; }
+  /* A cell is the surface colour with --pos or --neg mixed in at --o (0 to 0.5). */
+  .hm td.c { min-width: 42px; height: 28px; text-align: center; color: var(--ink); background: var(--surface); border-radius: 3px; font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 1px var(--rule); }
+  .hm td.c.p { background: color-mix(in srgb, var(--pos) calc(var(--o, 0) * 100%), var(--surface)); }
+  .hm td.c.n { background: color-mix(in srgb, var(--neg) calc(var(--o, 0) * 100%), var(--surface)); }
+  .hm td.c.m { background: var(--sunken); color: var(--ink-2); }
+  .hm td.c.thin { min-width: 14px; height: 22px; }
+  .hm-thin { border-spacing: 1px; }
+  .hm td.hm-sum { background: var(--sunken); min-width: 44px; color: var(--ink-2); }
+  .hm th.hm-sumh { color: var(--ink-3); }
+  .hm tr.is-focus td.c { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent); }
+  .hm tr.is-focus td.c:first-of-type { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent), inset 2px 0 0 var(--accent); }
+  .hm tr.is-focus td.c:last-of-type { box-shadow: inset 0 2px 0 var(--accent), inset 0 -2px 0 var(--accent), inset -2px 0 0 var(--accent); }
+  .hm .sp, .sv .sp, .atl-say .sp { color: var(--ink-3); font-style: normal; }
+
+  /* sentence strip, arcs and bars */
+  .sv { display: grid; gap: var(--s4); min-width: 0; }
+  #atl-s5v, #atl-s5h, #g2-view, #g2-minis { min-width: 0; }
+  #atl-s5v { margin-top: var(--s3); }
+  .sv-scroll { overflow-x: auto; max-width: 100%; padding-bottom: var(--s2); }
+  .sv-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sv-inner { position: relative; width: max-content; min-width: 100%; padding-top: 96px; }
+  .sv-arcs { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; overflow: visible; }
+  .sv-arcs path { fill: none; stroke: var(--pos); stroke-linecap: round; }
+  .sv-tokens { display: flex; gap: var(--s1); }
+  .sv-tok { font-family: var(--font-mono); font-size: 0.8125rem; min-height: 32px; padding: 0 var(--s2); border: 1px solid var(--rule-strong); border-radius: var(--r-control); background: color-mix(in srgb, var(--pos) calc(var(--o, 0) * 100%), var(--surface)); color: var(--ink); cursor: pointer; white-space: nowrap; }
+  .sv-tok:hover { border-color: var(--ink-3); }
+  .sv-tok.is-focus { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .sv-tok.is-hidden { color: var(--ink-2); background: var(--sunken); border-style: dashed; }
+  .sv-bars { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px var(--s8); grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 720px) {
+    .sv-bars { grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 6), auto); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .sv-bar { display: grid; grid-template-columns: minmax(64px, 96px) minmax(0, 1fr) 40px; gap: var(--s2); align-items: center; font-size: 0.8125rem; min-height: 24px; }
+  .sv-bt { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+  .sv-bar.is-self .sv-bt { color: var(--accent); font-weight: 500; }
+  .sv-track { display: block; height: 10px; background: var(--sunken); border-radius: 3px; overflow: hidden; }
+  .sv-track i { display: block; height: 100%; background: var(--pos); border-radius: 3px; transition: width var(--t-med) var(--ease); }
+  .sv-bn { text-align: right; color: var(--ink); }
+  .sv-bar.is-hidden .sv-bn, .sv-bar.is-hidden .sv-bt { color: var(--ink-3); }
+
+  /* small multiples */
+  .atl-minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: var(--s3); margin-top: var(--s2); }
+  .atl-minis-12 { grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+  .atl-mini { display: grid; gap: var(--s1); justify-items: center; padding: var(--s2); border: 1px solid var(--rule); border-radius: var(--r-control); background: var(--surface); cursor: pointer; font-size: 0.75rem; color: var(--ink-2); }
+  .atl-mini:hover { border-color: var(--rule-strong); }
+  .atl-mini[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); color: var(--ink); }
+  .mini { width: 100%; height: auto; aspect-ratio: 1; background: var(--surface); box-shadow: 0 0 0 1px var(--rule); }
+  .mini rect { fill: var(--pos); fill-opacity: var(--o, 0); }
+  .mini rect.m { fill: var(--sunken); fill-opacity: 1; }
+  .mini rect.f { fill: none; stroke: var(--accent); stroke-width: 1.5px; vector-effect: non-scaling-stroke; }
+
+  /* saturation chart */
+  .atl-chart svg { width: 100%; max-width: 420px; height: auto; overflow: visible; }
+  .atl-chart text { font-family: var(--font-mono); font-size: 10.5px; fill: var(--ink-3); }
+  .atl-chart .g { stroke: var(--rule); }
+  .atl-chart .cur { stroke: var(--ink-3); stroke-dasharray: 3 3; }
+  .atl-chart .l-pos, .atl-chart .l-neg { fill: none; stroke-width: 2; stroke-linejoin: round; }
+  .atl-chart .l-pos { stroke: var(--pos); }
+  .atl-chart .l-neg { stroke: var(--neg); }
+  .atl-chart .d-pos { fill: var(--pos); stroke: var(--surface); stroke-width: 2; }
+  .atl-chart .d-neg { fill: var(--neg); stroke: var(--surface); stroke-width: 2; }
+  .atl-key { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 0.8125rem; color: var(--ink-2); }
+  .atl-key i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: var(--s2); vertical-align: middle; }
+  .atl-key .k-pos { background: var(--pos); }
+  .atl-key .k-neg { background: var(--neg); }
+  .atl-key sub { font-size: 0.75em; line-height: 0; }
+
+  @media (max-width: 480px) {
+    .atl-step-head { grid-template-columns: auto minmax(0, 1fr); }
+    .atl-step-head > .tag { grid-column: 2; justify-self: start; }
+    .atl-step-head2 { grid-template-columns: minmax(0, 1fr); }
+    .atl-step-head2 > .tag { grid-column: 1; }
+  }
+</style>

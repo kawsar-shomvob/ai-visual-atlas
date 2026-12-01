@@ -1,0 +1,236 @@
+---
+import Lab from '../../layouts/Lab.astro';
+---
+<Lab slug="sampling">
+  <div class="smp">
+    <p class="smp-intro">A language model scores every token it knows. The sampling settings decide how those scores become one chosen token. Move a slider and watch the distribution change at each stage.</p>
+
+    <div class="lab-grid smp-grid">
+      <div class="smp-rail">
+        <section class="panel smp-controls" aria-labelledby="smp-controls-h">
+          <div class="panel-title">
+            <h2 id="smp-controls-h" class="smp-h2">Controls</h2>
+            <button type="button" class="btn quiet sm" id="smp-reset">Reset</button>
+          </div>
+
+          <fieldset class="smp-fs">
+            <legend class="small">Prompt</legend>
+            <div class="smp-opts" id="smp-prompts"><p class="small muted">Loading.</p></div>
+          </fieldset>
+
+          <div class="field">
+            <label for="smp-t"><span>Temperature</span><output id="smp-t-out" for="smp-t" class="val"></output></label>
+            <input id="smp-t" type="range" min="0.1" max="2" step="0.05" value="0.8" />
+            <p class="micro muted">Below 1 sharpens. Above 1 flattens.</p>
+          </div>
+
+          <div class="field">
+            <div class="smp-fh">
+              <label for="smp-k" id="smp-k-lab">Top-k</label>
+              <output id="smp-k-out" for="smp-k" class="val"></output>
+              <label class="check smp-on"><input type="checkbox" id="smp-k-on" aria-labelledby="smp-k-lab smp-k-ont" checked /><span id="smp-k-ont">On</span></label>
+            </div>
+            <input id="smp-k" type="range" min="1" max="50" step="1" value="20" />
+            <p class="micro muted">Keep only the k most likely tokens.</p>
+          </div>
+
+          <div class="field">
+            <div class="smp-fh">
+              <label for="smp-p" id="smp-p-lab">Top-p</label>
+              <output id="smp-p-out" for="smp-p" class="val"></output>
+              <label class="check smp-on"><input type="checkbox" id="smp-p-on" aria-labelledby="smp-p-lab smp-p-ont" checked /><span id="smp-p-ont">On</span></label>
+            </div>
+            <input id="smp-p" type="range" min="0.1" max="1" step="0.01" value="0.9" />
+            <p class="micro muted">Keep the fewest tokens that add up to p.</p>
+          </div>
+
+          <div class="field">
+            <div class="smp-fh">
+              <label for="smp-m" id="smp-m-lab">Min-p</label>
+              <output id="smp-m-out" for="smp-m" class="val"></output>
+              <label class="check smp-on"><input type="checkbox" id="smp-m-on" aria-labelledby="smp-m-lab smp-m-ont" /><span id="smp-m-ont">On</span></label>
+            </div>
+            <input id="smp-m" type="range" min="0.01" max="0.5" step="0.01" value="0.05" />
+            <p class="micro muted">Drop tokens below min-p × the top token.</p>
+          </div>
+
+          <div class="field">
+            <span id="smp-rows-l">Tokens shown</span>
+            <div class="seg" role="group" aria-labelledby="smp-rows-l" id="smp-rows">
+              <button type="button" data-rows="10" aria-pressed="false">10</button>
+              <button type="button" data-rows="20" aria-pressed="true">20</button>
+              <button type="button" data-rows="50" aria-pressed="false">50</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="smp-main" id="smp-main">
+        <section class="panel smp-pipe" aria-labelledby="smp-pipe-h">
+          <div class="smp-pipe-head">
+            <div>
+              <h2 id="smp-pipe-h" class="smp-h2">Next-token distribution</h2>
+              <p class="smp-prompt mono" id="smp-prompt"></p>
+            </div>
+            <span class="tag" id="smp-source">Computed from GPT-2 small</span>
+          </div>
+
+          <dl class="smp-tiles" id="smp-tiles" aria-live="polite"></dl>
+
+          <div class="seg smp-stagepick" role="group" aria-label="Stage to show" id="smp-stagepick"></div>
+
+          <div class="smp-tablewrap" id="smp-table" data-scroll></div>
+          <p class="fig" id="smp-fig1"></p>
+          <p class="small muted" id="smp-foot"></p>
+        </section>
+
+        <section class="panel smp-sample" aria-labelledby="smp-sample-h">
+          <div class="panel-title"><h2 id="smp-sample-h" class="smp-h2">Choose a token</h2></div>
+          <div class="smp-actions">
+            <button type="button" class="btn" id="smp-greedy">Greedy</button>
+            <button type="button" class="btn primary" data-n="1">Sample 1</button>
+            <button type="button" class="btn" data-n="20">Sample 20</button>
+            <button type="button" class="btn" data-n="1000">Sample 1000</button>
+            <button type="button" class="btn quiet" id="smp-clear">Clear</button>
+            <div class="smp-seed">
+              <label for="smp-seed" class="small">Seed</label>
+              <input id="smp-seed" type="number" min="0" max="999999" step="1" inputmode="numeric" value="42" />
+            </div>
+          </div>
+          <div class="smp-result" id="smp-result" role="status" aria-live="polite"></div>
+          <div id="smp-hist"></div>
+          <div id="smp-draws"></div>
+        </section>
+      </div>
+    </div>
+    <div class="callout" id="smp-status" role="status">Loading the GPT-2 logits.</div>
+    <noscript><p class="callout">This lab needs JavaScript. The distributions are computed in your browser.</p></noscript>
+  </div>
+
+  <Fragment slot="notes">
+    <p>A language model gives every token in its vocabulary one score, called a logit, and softmax turns the logits into probabilities that sum to 1. Temperature divides the logits first: below 1 the top tokens pull ahead, above 1 the distribution flattens. Top-k keeps the k most likely tokens, top-p keeps the smallest set whose probabilities add up to p, and min-p drops tokens far below the top one. Each filter renormalises what is left. Greedy decoding always takes the top token. Sampling draws a token at random in proportion to the remaining probabilities, so one prompt can continue in many ways.</p>
+    <p>The logits come from GPT-2 small (124M parameters) run with PyTorch and transformers by <code>scripts/sampling-gpt2.py</code>. The script keeps the 50 highest logits for each prompt, plus the log of the softmax denominator over all 50,257 tokens. The charts renormalise over those 50 tokens. Draws use a seeded random generator, so the same seed repeats the same draws.</p>
+  </Fragment>
+</Lab>
+
+<script>
+  import { init } from '../../labs/sampling/main';
+  init();
+</script>
+
+<style is:global>
+  /* Sampling lab. Selectors start with .smp so they cannot touch other pages. */
+  .smp, .smp-main, .smp-rail, .smp-controls, .smp-pipe, .smp-sample { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .smp { gap: var(--s4); }
+  .smp > *, .smp-main > *, .smp-rail > *, .smp-pipe > *, .smp-sample > * { min-width: 0; }
+  .smp-intro { max-width: 64ch; color: var(--ink-2); }
+  .smp-grid { align-items: start; }
+  .smp-rail { gap: var(--s4); }
+  @media (min-width: 901px) {
+    .smp-rail { position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow-y: auto; padding: 2px; margin: -2px; }
+  }
+  .smp-main { gap: var(--s4); }
+  .smp-controls { gap: var(--s3); }
+  .smp-controls .field { gap: 2px; }
+  .smp-controls .panel-title { margin-bottom: 0; }
+  .smp-h2 { font-family: var(--font-ui); font-size: 0.875rem; font-weight: 500; letter-spacing: 0; color: var(--ink-2); line-height: 1.4; }
+  .smp-fs { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s2); }
+  .smp-fs legend { padding: 0; margin-bottom: var(--s2); color: var(--ink-2); }
+  .smp-opts { display: grid; gap: var(--s1); }
+  .smp-opt { display: flex; align-items: center; gap: var(--s2); padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--r-control); cursor: pointer; font-size: 0.8125rem; line-height: 1.4; background: var(--surface); }
+  .smp-opt:hover { border-color: var(--rule-strong); }
+  .smp-opt:has(input:checked) { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .smp-opt input { flex: none; }
+  .smp-opt .mono { overflow-wrap: anywhere; }
+  .smp-fh { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: var(--s3); align-items: center; }
+  .smp-fh label:first-child { font-size: 0.8125rem; color: var(--ink-2); }
+  .smp-on { font-size: 0.8125rem; color: var(--ink-2); }
+  .field:has(input[type="range"]:disabled) .micro { opacity: 0.6; }
+  input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
+  .smp-controls .seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+  /* pipeline panel */
+  .smp-pipe { gap: var(--s4); }
+  .smp-pipe-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: var(--s2) var(--s4); }
+  .smp-prompt { margin-top: var(--s1); font-size: 1rem; color: var(--ink); overflow-wrap: anywhere; }
+  .smp-prompt .smp-next { color: var(--ink-3); border-bottom: 1px dashed var(--ink-3); padding: 0 var(--s1); margin-left: var(--s1); font-size: 0.8125rem; }
+  .smp-tiles { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s3); }
+  .smp-tile { background: var(--sunken); border-radius: var(--r-control); padding: var(--s3); display: grid; gap: 2px; align-content: start; }
+  .smp-tile dt { font-size: 0.75rem; color: var(--ink-2); }
+  .smp-tile dd { margin: 0; font-family: var(--font-mono); font-size: 1.0625rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+  .smp-tile dd small { font-size: 0.75rem; color: var(--ink-2); font-family: var(--font-ui); }
+  .smp-tile dd.smp-hint { font-family: var(--font-ui); font-size: 0.75rem; color: var(--ink-2); }
+
+  .smp-stagepick { display: none; width: 100%; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .smp-stagepick button { padding: 0 var(--s1); }
+  .smp-tablewrap { overflow-x: auto; max-width: 100%; }
+  .smp-tablewrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .smp-table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 0.8125rem; }
+  .smp-table col.tk { width: 112px; }
+  .smp-table thead th { vertical-align: bottom; padding: 0 var(--s2) var(--s3); text-align: left; font-weight: 400; border-bottom: 1px solid var(--rule-strong); }
+  .smp-sh { display: grid; gap: 2px; }
+  .smp-sn { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-3); }
+  .smp-st { font-weight: 500; color: var(--ink); font-size: 0.875rem; }
+  .smp-sf { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-2); overflow-wrap: anywhere; }
+  .smp-sk { font-family: var(--font-mono); font-size: 0.6875rem; color: var(--ink-3); }
+  .smp-sh.is-off .smp-st, .smp-sh.is-off .smp-sf { color: var(--ink-3); }
+  .smp-table tbody th { text-align: left; font-weight: 400; padding: 2px var(--s2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--ink); }
+  .smp-table tbody td { padding: 2px var(--s2); }
+  .smp-table tbody tr:hover > * { background: var(--hover); }
+  .smp-table tr.is-pick > * { background: var(--accent-soft); }
+  .smp-table tr.is-pick th { color: var(--ink); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
+  .smp-table tr.rest th { color: var(--ink-3); font-style: normal; }
+  .smp-cell { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: var(--s2); align-items: center; height: 22px; }
+  .smp-bar { position: relative; display: block; height: 14px; }
+  .smp-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--w, 0) * 100%); border-radius: 3px; background: var(--pos); transition: width var(--t-med) var(--ease); }
+  .smp-c.cut .smp-bar i { background: transparent; border: 1px dashed var(--ink-3); min-width: 3px; opacity: 0.7; }
+  .smp-c.off .smp-bar i { opacity: 0.4; }
+  .smp-c.rest .smp-bar i { background: var(--ink-3); opacity: 0.5; }
+  .smp-num { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .smp-c.cut .smp-num, .smp-c.off .smp-num { color: var(--ink-3); }
+  .smp-tk .sp, .smp-hist .sp, .smp-draws .sp, .smp-prompt .sp { color: var(--ink-3); font-style: normal; }
+  .smp-tk .esc { color: var(--ink-2); background: var(--sunken); border-radius: 3px; padding: 0 3px; }
+
+  /* sampling panel */
+  .smp-sample { gap: var(--s4); }
+  .smp-sample .panel-title { margin-bottom: 0; }
+  .smp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); }
+  .smp-seed { display: flex; align-items: center; gap: var(--s2); margin-left: auto; }
+  .smp-seed input { width: 96px; min-height: 36px; }
+  .smp-result { font-size: 0.9375rem; color: var(--ink-2); min-height: 1.55em; }
+  .smp-result b, .smp-result .mono { color: var(--ink); font-weight: 500; }
+  .smp-result mark { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); padding: 0 4px; border-radius: 4px; font-family: var(--font-mono); }
+  .smp-hist { display: grid; gap: 2px; }
+  .smp-hh, .smp-hr { display: grid; grid-template-columns: minmax(72px, 112px) minmax(0, 1fr) 56px 56px; gap: var(--s3); align-items: center; }
+  .smp-hh { font-size: 0.75rem; color: var(--ink-3); padding-bottom: var(--s1); border-bottom: 1px solid var(--rule); }
+  .smp-hh span:nth-child(n+3) { text-align: right; }
+  .smp-hr { min-height: 26px; font-size: 0.8125rem; }
+  .smp-hr .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .smp-hr.is-pick .mono { color: var(--accent); font-weight: 500; }
+  .smp-track { position: relative; display: block; height: 14px; background: var(--sunken); border-radius: 3px; }
+  .smp-track i { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--w, 0) * 100%); background: var(--pos); border-radius: 3px; transition: width var(--t-med) var(--ease); }
+  .smp-track b { position: absolute; top: -3px; bottom: -3px; left: calc(var(--t, 0) * 100%); width: 2px; margin-left: -1px; background: var(--ink); border-radius: 1px; }
+  .smp-hn { text-align: right; font-family: var(--font-mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .smp-hn b { color: var(--ink); font-weight: 500; }
+  .smp-key { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 0.75rem; color: var(--ink-3); margin-top: var(--s1); }
+  .smp-key i { display: inline-block; vertical-align: middle; margin-right: var(--s1); }
+  .smp-key .k-bar { width: 14px; height: 8px; border-radius: 2px; background: var(--pos); }
+  .smp-key .k-tick { width: 2px; height: 12px; background: var(--ink); }
+  .smp-draws-list { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); padding: 0; list-style: none; }
+  .smp-draws-list li { font-family: var(--font-mono); font-size: 0.75rem; padding: 2px var(--s2); border-radius: 4px; background: var(--sunken); color: var(--ink); }
+  .smp-draws-list li.more { background: transparent; color: var(--ink-3); }
+  .smp-empty { color: var(--ink-3); font-size: 0.875rem; }
+  .smp-status { margin: 0; }
+
+  @media (max-width: 720px) {
+    .smp-stagepick { display: grid; }
+    .smp-table col.tk { width: 92px; }
+    .smp-table[data-view="0"] [data-stage]:not([data-stage="0"]),
+    .smp-table[data-view="1"] [data-stage]:not([data-stage="1"]),
+    .smp-table[data-view="2"] [data-stage]:not([data-stage="2"]),
+    .smp-table[data-view="3"] [data-stage]:not([data-stage="3"]),
+    .smp-table[data-view="4"] [data-stage]:not([data-stage="4"]) { display: none; }
+    .smp-hh, .smp-hr { grid-template-columns: minmax(60px, 84px) minmax(0, 1fr) 44px 44px; gap: var(--s2); }
+    .smp-seed { margin-left: 0; }
+  }
+</style>
