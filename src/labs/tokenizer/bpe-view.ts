@@ -107,7 +107,7 @@ export function initBpe(root: HTMLElement): void {
         const chosen = canMerge && i === 0;
         const tied = i > 0 && p.count === pairs[0].count;
         const pairCell = h('td', { class: 'pair' }, h('span', { class: 'pc' }, label(p.a), h('sub', {}, String(p.a))), ' + ', h('span', { class: 'pc' }, label(p.b), h('sub', {}, String(p.b))));
-        const tr = h('tr', { class: chosen ? 'chosen' : '' }, h('td', { class: 'rank' }, String(i + 1)), pairCell, h('td', { class: 'r' }, String(p.count)), h('td', {}, chosen ? h('span', { class: 'tag next' }, 'merged next') : canMerge && tied ? h('span', { class: 'tag' }, 'tie') : null));
+        const tr = h('tr', { class: chosen ? 'chosen' : '' }, h('td', { class: 'rank' }, String(i + 1)), pairCell, h('td', { class: 'r' }, String(p.count)), h('td', {}, chosen ? h('span', { class: 'tag next' }, 'next') : canMerge && tied ? h('span', { class: 'tag' }, 'tie') : null));
         return tr;
       }),
     );

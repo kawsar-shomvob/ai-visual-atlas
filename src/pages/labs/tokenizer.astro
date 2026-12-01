@@ -103,7 +103,7 @@ import { SAMPLES } from '../../labs/tokenizer/samples';
 
       <div class="lab-grid even">
         <div class="panel">
-          <div class="panel-title"><span>Pair counts</span><span class="muted small">top 8 for the next merge</span></div>
+          <div class="panel-title"><span>Pair counts</span><span class="muted small">top 8, for the next merge</span></div>
           <table class="table bpe-table">
             <caption class="sr-only">Most frequent adjacent pairs in the current sequence</caption>
             <thead>
@@ -239,7 +239,7 @@ import { SAMPLES } from '../../labs/tokenizer/samples';
 
   .bpe-table td, .bpe-table th { padding-inline: var(--s2); }
   .bpe-table th.rank, .tk-lab :global(.bpe-table td.rank) { text-align: left; width: 2.5rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
-  .tk-lab :global(.bpe-table .pair) { white-space: nowrap; }
+  .tk-lab :global(.bpe-table .pair) { white-space: normal; }
   .tk-lab :global(.pc) { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 6px; background: var(--sunken); border-radius: 4px; font-family: var(--font-mono); white-space: pre; }
   .tk-lab :global(.pc sub) { font-size: 0.625rem; color: var(--ink-3); }
   .tk-lab :global(.pc.res) { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }

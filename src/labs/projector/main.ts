@@ -17,7 +17,7 @@ const TSNE_FIRST_LIMIT = 1000;
 const TSNE_EXTRA = 500;
 const FRAME_BUDGET_MS = 10;
 const number = new Intl.NumberFormat('en-US');
-const pct = (v: number) => `${(v * 100).toFixed(v < 0.1 ? 1 : 1)}%`;
+const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
 
 export function init(): void {
   const root = document.getElementById('pj-lab');

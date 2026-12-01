@@ -9,15 +9,15 @@ export interface EncodingInfo {
   id: EncodingId;
   /** Models that use this encoding, as shown in the selector. */
   models: string;
-  /** Rough size of the downloaded chunk, uncompressed. Shown on the load button. */
+  /** Rough size of the download after gzip, in MB. Shown on the load button. */
   approxMB: number;
 }
 
 export const ENCODINGS: readonly EncodingInfo[] = [
-  { id: 'o200k_base', models: 'GPT-4o', approxMB: 2.4 },
-  { id: 'cl100k_base', models: 'GPT-4 and GPT-3.5', approxMB: 1.2 },
-  { id: 'p50k_base', models: 'Codex', approxMB: 0.6 },
-  { id: 'r50k_base', models: 'GPT-2 era', approxMB: 0.6 },
+  { id: 'o200k_base', models: 'GPT-4o', approxMB: 1.0 },
+  { id: 'cl100k_base', models: 'GPT-4 and GPT-3.5', approxMB: 0.4 },
+  { id: 'p50k_base', models: 'Codex', approxMB: 0.2 },
+  { id: 'r50k_base', models: 'GPT-2 era', approxMB: 0.2 },
 ];
 
 export const DEFAULT_ENCODING: EncodingId = 'o200k_base';

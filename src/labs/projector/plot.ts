@@ -57,7 +57,6 @@ export class ScatterPlot {
   private drag: { x: number; y: number; cx: number; cy: number; moved: boolean; id: number } | null = null;
   private readonly resizeObserver: ResizeObserver;
   private readonly themeObserver: MutationObserver;
-  private readonly touchStateListeners: (() => void)[] = [];
 
   constructor(
     private readonly host: HTMLElement,
@@ -514,6 +513,5 @@ export class ScatterPlot {
     this.resizeObserver.disconnect();
     this.themeObserver.disconnect();
     cancelAnimationFrame(this.frame);
-    this.touchStateListeners.length = 0;
   }
 }

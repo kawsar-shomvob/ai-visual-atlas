@@ -160,7 +160,6 @@ import Lab from '../../layouts/Lab.astro';
   .pj-f-search > span { align-items: baseline; }
 
   /* ---------- layout ---------- */
-  .pj-grid { grid-template-columns: minmax(0, 320px) minmax(0, 1fr); }
   .pj-side { min-width: 0; }
   .pj-main { min-width: 0; }
   @media (max-width: 900px) { .pj-main { order: -1; } }
@@ -220,7 +219,7 @@ import Lab from '../../layouts/Lab.astro';
   .pj-sel-text { display: grid; gap: 2px; min-width: 0; }
   .pj-sel-text b { font-family: var(--font-mono); font-size: 1.0625rem; font-weight: 500; overflow-wrap: anywhere; }
   .pj-sel-text .muted { overflow-wrap: anywhere; }
-  #pj-digit { width: 80px; height: 80px; flex: none; image-rendering: pixelated; border: 1px solid var(--rule-strong); border-radius: 4px; background: #fff; }
+  #pj-digit { width: 80px; height: 80px; flex: none; image-rendering: pixelated; border: 1px solid var(--rule-strong); border-radius: 4px; }
   #pj-digit[hidden] { display: none; }
   .pj-metric { margin-bottom: var(--s2); }
   .pj-nn { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
@@ -230,5 +229,5 @@ import Lab from '../../layouts/Lab.astro';
   .pj-lab :global(.pj-nb .name) { flex: 1; min-width: 0; display: flex; flex-direction: column; font-family: var(--font-mono); overflow-wrap: anywhere; }
   .pj-lab :global(.pj-nb .grp) { color: var(--ink-3); font-family: var(--font-ui); font-size: 0.75rem; }
   .pj-lab :global(.pj-nb .dist) { flex: none; color: var(--ink-3); font-family: var(--font-mono); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
-  .pj-lab :global(.pj-thumb) { flex: none; width: 28px; height: 28px; image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 3px; background: #fff; }
+  .pj-lab :global(.pj-thumb) { flex: none; width: 28px; height: 28px; image-rendering: pixelated; border: 1px solid var(--rule); border-radius: 3px; }
 </style>
