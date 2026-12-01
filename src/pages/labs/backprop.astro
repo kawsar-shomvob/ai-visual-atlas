@@ -7,7 +7,7 @@ import { PRESETS } from '../../labs/backprop/logic';
     <noscript><p class="callout">This lab computes gradients in your browser, so it needs JavaScript.</p></noscript>
 
     <section class="panel" aria-labelledby="bp-h-expr">
-      <h3 class="panel-title" id="bp-h-expr">Expression</h3>
+      <h2 class="panel-title" id="bp-h-expr">Expression</h2>
       <div class="bp-presets" role="group" aria-label="Presets">
         {PRESETS.map((p) => <button class="btn sm" type="button" data-preset={p.id} aria-pressed="false">{p.label}</button>)}
       </div>
@@ -57,7 +57,10 @@ import { PRESETS } from '../../labs/backprop/logic';
 
     <div class="lab-grid even bp-lower">
       <section class="panel" aria-labelledby="bp-h-leaves">
-        <h3 class="panel-title" id="bp-h-leaves"><span>Leaves</span><button class="btn quiet sm" type="button" id="bp-reset-values">Reset values</button></h3>
+        <div class="bp-leaves-head">
+          <h2 class="panel-title" id="bp-h-leaves">Leaves</h2>
+          <button class="btn quiet sm" type="button" id="bp-reset-values">Reset values</button>
+        </div>
         <div class="bp-leaves-wrap">
           <table class="table bp-leaves">
             <thead><tr><th>Leaf</th><th>Value</th><th class="c">Trainable</th><th class="r">Grad</th></tr></thead>
@@ -68,7 +71,7 @@ import { PRESETS } from '../../labs/backprop/logic';
       </section>
 
       <section class="panel" aria-labelledby="bp-h-desc">
-        <h3 class="panel-title" id="bp-h-desc">Descent</h3>
+        <h2 class="panel-title" id="bp-h-desc">Descent</h2>
         <div class="bp-desc">
           <div class="field">
             <span><label for="bp-lr">Learning rate</label><output id="bp-lr-out" for="bp-lr">0.02</output></span>
@@ -90,11 +93,12 @@ import { PRESETS } from '../../labs/backprop/logic';
   </div>
 
   <Fragment slot="notes">
-    <p>Every box in the graph is one small operation. The forward pass computes each value from the values of its inputs, left to right.</p>
-    <p>The chain rule says how a change travels along a chain of operations: multiply the local derivatives along the way. Each backward step does one multiplication, the local derivative of a node with respect to one input times the gradient already known for that node.</p>
-    <p>When a value feeds two nodes, the gradients from both paths add up, because a change in that value reaches the output by both routes. Try a*a + a: the gradient of a is 2a + 1.</p>
-    <p>We go backward because every gradient we want is the gradient of one output. Starting at the output and moving toward the leaves reuses each node's gradient for everything to its left. Going forward would repeat the work once for each leaf.</p>
-    <p>A descent step then moves each trainable leaf against its gradient, data −= learning rate × grad, which lowers the output when the step is small enough. The starting values in the presets are illustrative, the arithmetic is exact.</p>
+    <p>Every box is one small operation, and the forward pass computes each value from its inputs, left to right.</p>
+    <p>The chain rule says a change travels along a chain by multiplying the local derivatives on the way.</p>
+    <p>Each backward step does one such multiplication: the local derivative of a node with respect to one input, times the gradient already known for that node.</p>
+    <p>When a value feeds two nodes, the gradients from both paths add, because the change reaches the output by both routes. Try a*a + a, where the gradient of a is 2a + 1.</p>
+    <p>We go backward because every gradient we want belongs to one output. Starting there reuses each node's gradient for everything to its left, while going forward would repeat the work for each leaf.</p>
+    <p>A descent step then moves each trainable leaf against its gradient, data −= learning rate × grad. The preset values are illustrative; the arithmetic is exact.</p>
   </Fragment>
 </Lab>
 <script>
@@ -106,6 +110,8 @@ import { PRESETS } from '../../labs/backprop/logic';
   .bp { display: grid; gap: var(--s4); }
   .bp figure { margin: 0; display: grid; gap: var(--s2); min-width: 0; }
   .bp .panel-title { margin-bottom: var(--s3); }
+  /* Panel titles are real headings but keep the quiet panel-title look. */
+  .bp h2.panel-title { font-family: var(--font-ui); letter-spacing: normal; line-height: 1.3; text-wrap: wrap; }
 
   /* expression */
   .bp-presets { display: flex; flex-wrap: wrap; gap: var(--s2); }
@@ -153,6 +159,8 @@ import { PRESETS } from '../../labs/backprop/logic';
 
   /* lower panels */
   .bp-lower { align-items: start; }
+  .bp-leaves-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+  .bp-leaves-head .panel-title { margin: 0; }
   .bp-leaves-wrap { overflow-x: auto; }
   .bp-leaves :global(th), .bp-leaves :global(td) { padding: var(--s1) var(--s2); vertical-align: middle; }
   .bp-leaves :global(.c) { text-align: center; }

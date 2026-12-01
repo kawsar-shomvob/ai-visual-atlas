@@ -66,7 +66,7 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
     <div class="lab-grid pg-grid">
       <div class="pg-side">
         <section class="panel" aria-labelledby="pg-h-data">
-          <h3 class="panel-title" id="pg-h-data">Data</h3>
+          <h2 class="panel-title" id="pg-h-data">Data</h2>
           <div class="pg-ds-grid" role="group" aria-label="Dataset">
             {DATASETS.map((d) => (
               <button type="button" class="pg-ds" data-ds={d.id} aria-pressed="false">
@@ -87,12 +87,12 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
           </div>
           <div class="pg-regen">
             <button class="btn sm" id="pg-regen" type="button">Regenerate data</button>
-            <span class="small muted">Seed <output id="pg-seed" class="num mono">1</output> · 400 points</span>
+            <span class="small muted">Seed <output id="pg-seed" class="num mono">1</output> · 400 generated points</span>
           </div>
         </section>
 
         <section class="panel" aria-labelledby="pg-h-feat">
-          <h3 class="panel-title" id="pg-h-feat">Input features</h3>
+          <h2 class="panel-title" id="pg-h-feat">Input features</h2>
           <div class="pg-chips" role="group" aria-label="Input features">
             {FEATURES.map((f) => <button type="button" class="chip mono" data-feature={f.id} aria-pressed="false">{f.label}</button>)}
           </div>
@@ -100,7 +100,7 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
         </section>
 
         <section class="panel" aria-labelledby="pg-h-train">
-          <h3 class="panel-title" id="pg-h-train">Training</h3>
+          <h2 class="panel-title" id="pg-h-train">Training</h2>
           <div class="pg-fields">
             <div class="field">
               <span><label for="pg-lr">Learning rate</label><output id="pg-lr-out" for="pg-lr">0.03</output></span>
@@ -124,7 +124,7 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
                 </div>
               </div>
               <div class="field">
-                <span><label for="pg-rate">Rate</label></span>
+                <span><label for="pg-rate"><span class="sr-only">Regularisation </span>Rate</label></span>
                 <select id="pg-rate">
                   {rates.map((r) => <option value={String(r)}>{r}</option>)}
                 </select>
@@ -165,7 +165,7 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
 
         <figure class="pg-figure">
           <div class="pg-netbar">
-            <h3 class="panel-title pg-nettitle" id="pg-h-net">Network</h3>
+            <h2 class="panel-title pg-nettitle" id="pg-h-net">Network</h2>
             <div class="pg-layers" role="group" aria-labelledby="pg-h-layers">
               <span class="small muted" id="pg-h-layers">Hidden layers</span>
               <button class="btn icon sm" type="button" id="pg-layer-dec" aria-label="Remove a hidden layer">−</button>
@@ -185,11 +185,12 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
   </div>
 
   <Fragment slot="notes">
-    <p>A neuron multiplies each input by a weight, adds a bias, and passes the sum through an activation function such as tanh or ReLU. On its own it can only draw a straight line, which is why XOR and the spiral fail without help.</p>
-    <p>Hidden layers combine many such lines into a curved boundary, and extra input features such as x1² or x1·x2 hand the network a curve ready-made. The output neuron is a sigmoid trained with cross-entropy loss on labels 0 and 1, so the heatmap shows the predicted chance of class A.</p>
-    <p>Training is mini-batch gradient descent. Backpropagation gives the gradient of the loss for every weight, and each step moves the weights a little against it. One epoch is one pass over the training points.</p>
-    <p>The learning rate sets the step size. Too small and the loss crawls. Too large and it bounces or blows up, and the lab stops and says so.</p>
-    <p>L1 and L2 add a penalty on the weights. L2 shrinks all weights gently. L1 pushes small weights toward zero, so lines fade from the diagram. Raise the noise and compare train and test loss to see regularisation matter.</p>
+    <p>A neuron multiplies each input by a weight, adds a bias and passes the sum through an activation such as tanh or ReLU.</p>
+    <p>On its own a neuron draws a straight line, so hidden layers and features such as x1² or x1·x2 are what let the boundary curve.</p>
+    <p>The output neuron is a sigmoid trained with cross-entropy loss on labels 0 and 1, so the heatmap shows the chance of class A.</p>
+    <p>Training is mini-batch gradient descent: backpropagation gives each weight's gradient, and every step moves the weight a little against it.</p>
+    <p>The learning rate sets the size of that step. Too small and the loss crawls, too large and it bounces or blows up.</p>
+    <p>L1 and L2 add a penalty on the weights: L2 shrinks them all, L1 pushes small ones toward zero, so lines fade from the diagram.</p>
   </Fragment>
 </Lab>
 <script>
@@ -200,6 +201,8 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
 <style>
   .pg { display: grid; gap: var(--s4); }
   .pg figure { margin: 0; }
+  /* Panel titles are real headings but keep the quiet panel-title look. */
+  .pg h2.panel-title { font-family: var(--font-ui); letter-spacing: normal; line-height: 1.3; text-wrap: wrap; }
 
   /* toolbar */
   .pg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3) var(--s6); }
@@ -248,7 +251,7 @@ const rates = [0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1];
   .pg-loss-wrap { height: 220px; }
   .pg-keys { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); font-size: 0.8125rem; color: var(--ink-2); }
   .pg-key { display: inline-flex; align-items: center; gap: var(--s2); }
-  .pg-key .num { color: var(--ink); min-width: 5ch; }
+  .pg-key .num { color: var(--ink); white-space: nowrap; }
   .pg-keyline { display: inline-block; width: 18px; height: 0; border-top: 2px solid var(--ink); border-radius: 1px; }
   .pg-keyline.test { border-top-color: var(--c4); }
   .pg-legend { display: grid; gap: var(--s2); font-size: 0.8125rem; }

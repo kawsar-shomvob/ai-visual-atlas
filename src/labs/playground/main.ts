@@ -132,10 +132,8 @@ export function init(): void {
     epochOut.textContent = session.epoch.toLocaleString('en-US');
     trainOut.textContent = `${lossText(s.trainLoss)} · ${pct(s.trainAcc)}`;
     testOut.textContent = `${lossText(s.testLoss)} · ${pct(s.testAcc)}`;
-    const h = session.history;
-    const n = h.epochs.length;
-    trainKey.textContent = n ? lossText(h.trainLoss[n - 1]) : '';
-    testKey.textContent = n ? lossText(h.testLoss[n - 1]) : '';
+    trainKey.textContent = `${lossText(s.trainLoss)} · ${pct(s.trainAcc)}`;
+    testKey.textContent = `${lossText(s.testLoss)} · ${pct(s.testAcc)}`;
   }
   /** Redraw everything that changed. Throttled while training unless `force` is set. */
   function paint(now: number, force: boolean): void {
