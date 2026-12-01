@@ -88,6 +88,7 @@ export function initLibrary() {
   );
   window.addEventListener('atlas:progress', () => { if (onlySaved.checked || onlyTodo.checked) apply(); });
 
+  if (matchMedia('(max-width: 900px)').matches) root.querySelector('.filters-box')?.removeAttribute('open');
   bindRows(root);
   readUrl();
   apply();

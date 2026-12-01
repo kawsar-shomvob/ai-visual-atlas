@@ -206,8 +206,8 @@ function paramsHtml(p: ReturnType<typeof countParams>): string {
   return `
     <p class="fig"><b>Fig. 5</b> Where the parameters are (estimated from the shapes)</p>
     <div class="pbar" role="img" aria-label="Parameter breakdown">${bar}</div>
-    <table class="table"><thead><tr><th>Part</th><th class="r">Parameters</th><th class="r">Share</th><th class="r">Active per token</th></tr></thead><tbody>${rows}
-    <tr class="total"><td>Total</td><td class="r num">${fmtCount(p.total)}</td><td class="r num">100%</td><td class="r num">${fmtCount(p.active)}</td></tr></tbody></table>`;
+    <div class="tscroll"><table class="table"><thead><tr><th>Part</th><th class="r">Parameters</th><th class="r">Share</th><th class="r">Active per token</th></tr></thead><tbody>${rows}
+    <tr class="total"><td>Total</td><td class="r num">${fmtCount(p.total)}</td><td class="r num">100%</td><td class="r num">${fmtCount(p.active)}</td></tr></tbody></table></div>`;
 }
 
 function drawChart(host: HTMLElement, s: Spec, ctx: number, batch: number, kvBytes: number) {

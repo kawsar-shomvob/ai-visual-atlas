@@ -24,14 +24,13 @@ const levels = [
 
     <div class="layout">
       <aside class="filters" aria-label="Filters">
+        <div class="field search">
+          <label for="q">Search</label>
+          <input id="q" type="search" data-q placeholder="Try: attention, KV cache, Bayes" autocomplete="off" spellcheck="false" />
+        </div>
         <details class="filters-box" open>
           <summary class="filters-toggle">Filters</summary>
           <div class="filters-body">
-            <div class="field">
-              <label for="q">Search</label>
-              <input id="q" type="search" data-q placeholder="Try: attention, KV cache, Bayes" autocomplete="off" spellcheck="false" />
-            </div>
-
             <fieldset class="facet">
               <legend>Topic</legend>
               <div class="chips">
@@ -117,8 +116,9 @@ const levels = [
   .lib { padding-block: var(--s10) var(--s8); }
   .head { display: grid; gap: var(--s3); margin-bottom: var(--s10); }
   .layout { display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--s12); align-items: start; }
-  .filters { position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: var(--s2); }
+  .filters { position: sticky; top: 72px; max-height: calc(100dvh - 88px); overflow: auto; padding-right: var(--s2); display: grid; gap: var(--s5); align-content: start; }
   .filters-toggle { cursor: pointer; font-weight: 500; padding: var(--s2) 0; display: none; }
+  .filters-box > .filters-body { margin-top: 0; }
   .filters-body { display: grid; gap: var(--s5); }
   .facet { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s2); }
   .facet legend { font-size: 0.8125rem; color: var(--ink-2); padding: 0; margin-bottom: var(--s2); }
