@@ -1,7 +1,270 @@
 ---
 import Lab from '../../layouts/Lab.astro';
+import { ENCODINGS } from '../../labs/tokenizer/encodings';
+import { SAMPLES } from '../../labs/tokenizer/samples';
 ---
 <Lab slug="tokenizer">
-  <p class="muted">Placeholder page. The tokenizer lab replaces this file.</p>
-  <Fragment slot="notes"><p>Notes go here.</p></Fragment>
+  <p class="tk-intro muted">Everything runs in your browser. The text you type is not sent anywhere.</p>
+
+  <div class="tk-lab" id="tk-lab">
+    <noscript><p class="callout">This lab needs JavaScript. It runs the tokenizers in your browser.</p></noscript>
+
+    <div class="seg" role="tablist" aria-label="Lab mode">
+      <button type="button" role="tab" id="tab-tokenize" aria-selected="true" aria-controls="view-tokenize">Tokenize</button>
+      <button type="button" role="tab" id="tab-bpe" aria-selected="false" aria-controls="view-bpe" tabindex="-1">Train BPE</button>
+    </div>
+
+    <!-- ============ Tokenize ============ -->
+    <section class="tk-view" id="view-tokenize" role="tabpanel" aria-labelledby="tab-tokenize">
+      <div class="tk-controls">
+        <div class="field tk-enc">
+          <span><label for="tk-encoding">Encoding</label></span>
+          <select id="tk-encoding">
+            {ENCODINGS.map((e) => <option value={e.id}>{e.id} · {e.models}</option>)}
+          </select>
+        </div>
+        <div class="tk-toggles" role="group" aria-label="Display options">
+          <label class="check"><input type="checkbox" id="tk-ids" /> Show IDs</label>
+          <label class="check"><input type="checkbox" id="tk-ws" /> Show whitespace</label>
+          <label class="check"><input type="checkbox" id="tk-bytes" /> Show bytes</label>
+        </div>
+      </div>
+
+      <div class="lab-grid even">
+        <div class="panel tk-in">
+          <div class="panel-title"><label for="tk-text">Text</label><span class="muted small">Any language</span></div>
+          <textarea id="tk-text" rows="9" maxlength="50000" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="tk-samples" id="tk-samples" role="group" aria-label="Sample texts">
+            <span class="small muted">Samples</span>
+            {SAMPLES.map((s) => <button type="button" class="chip" data-sample={s.id}>{s.label}</button>)}
+          </div>
+        </div>
+
+        <div class="panel tk-out" id="tk-out" aria-busy="true">
+          <div class="panel-title"><span>Tokens</span><span class="mono small muted" id="tk-enc-label">o200k_base</span></div>
+          <dl class="tk-stats" aria-live="polite" aria-atomic="true">
+            <div><dt>Tokens</dt><dd id="st-tokens" class="key num">–</dd></div>
+            <div><dt>Characters</dt><dd id="st-chars" class="num">–</dd></div>
+            <div><dt>Characters per token</dt><dd id="st-cpt" class="num">–</dd></div>
+          </dl>
+          <p class="tk-status small" id="tk-status" role="status">Loading o200k_base…</p>
+          <ol class="tk-chips tk-scroll" id="tk-chips" aria-label="Tokens"></ol>
+          <p class="small muted tk-overflow" id="tk-overflow" hidden></p>
+          <div class="tk-readout small" id="tk-readout"></div>
+          <p class="fig"><b>Fig. 1</b> The text cut into tokens. Each tint is one token.</p>
+        </div>
+      </div>
+
+      <div class="panel tk-compare">
+        <div class="panel-title">
+          <span>Same text, four encodings</span>
+          <button type="button" class="btn sm" id="tk-load-all">Load all four</button>
+        </div>
+        <ul class="cmp" id="tk-cmp" aria-label="Token count per encoding"></ul>
+        <p class="fig"><b>Fig. 2</b> Token count for the same text. A shorter bar means the vocabulary fits this text better.</p>
+      </div>
+    </section>
+
+    <!-- ============ Train BPE ============ -->
+    <section class="tk-view" id="view-bpe" role="tabpanel" aria-labelledby="tab-bpe" hidden>
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-title"><label for="bpe-corpus">Corpus</label><span class="muted small mono" id="bpe-corpus-meta"></span></div>
+          <textarea id="bpe-corpus" rows="4" maxlength="800" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+          <div class="field bpe-slider">
+            <span><label for="bpe-merges">Merges</label><output id="bpe-merges-out" for="bpe-merges">12</output></span>
+            <input type="range" id="bpe-merges" min="1" max="50" step="1" value="12" />
+          </div>
+          <div class="row bpe-actions">
+            <button type="button" class="btn primary" id="bpe-step">Step</button>
+            <button type="button" class="btn" id="bpe-run" aria-pressed="false">Run to end</button>
+            <button type="button" class="btn quiet" id="bpe-reset">Reset</button>
+          </div>
+          <p class="small bpe-status" id="bpe-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Sequence after <b class="num" id="bpe-k">0</b> merges</span><span class="muted small">grey = bytes, tints = merged tokens</span></div>
+          <ol class="tk-chips bpe-chips tk-scroll" id="bpe-seq" aria-label="Current token sequence"></ol>
+          <p class="small muted tk-overflow" id="bpe-seq-note" hidden></p>
+          <div class="bpe-metrics">
+            <dl class="tk-stats bpe-stats">
+              <div><dt>Vocabulary size</dt><dd id="bpe-vocab" class="num">256</dd></div>
+              <div><dt>Tokens</dt><dd id="bpe-tokens" class="num">–</dd></div>
+              <div><dt>Bytes per token</dt><dd id="bpe-ratio" class="key num">–</dd></div>
+            </dl>
+            <figure class="bpe-fig">
+              <div id="bpe-chart"></div>
+              <p class="fig"><b>Fig. 3</b> Bytes per token after each merge. A dashed line shows the merges still to come.</p>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-grid even">
+        <div class="panel">
+          <div class="panel-title"><span>Pair counts</span><span class="muted small">top 8 for the next merge</span></div>
+          <table class="table bpe-table">
+            <caption class="sr-only">Most frequent adjacent pairs in the current sequence</caption>
+            <thead>
+              <tr><th class="rank" scope="col">#</th><th scope="col">Pair</th><th class="r" scope="col">Count</th><th scope="col"><span class="sr-only">Note</span></th></tr>
+            </thead>
+            <tbody id="bpe-pairs"></tbody>
+          </table>
+          <p class="small muted bpe-note" id="bpe-pairs-note"></p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title"><span>Merges learned</span><span class="muted small">new id = pair</span></div>
+          <p class="small muted" id="bpe-merge-empty">No merges yet. Press Step.</p>
+          <ol class="bpe-merges" id="bpe-merge-list" aria-label="Merges in the order learned" hidden></ol>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title"><label for="bpe-encode-in">Encode new text with your merges</label></div>
+        <input type="text" id="bpe-encode-in" maxlength="200" spellcheck="false" autocomplete="off" autocapitalize="off" />
+        <ol class="tk-chips bpe-chips bpe-encoded" id="bpe-encode-out" aria-label="Encoded tokens"></ol>
+        <p class="small muted" id="bpe-encode-meta" aria-live="polite"></p>
+      </div>
+    </section>
+  </div>
+
+  <Fragment slot="notes">
+    <p>Tokenize runs the real OpenAI vocabularies in your browser with the <code>gpt-tokenizer</code> package (MIT licence). Each encoding downloads only when you pick it. Nothing you type leaves the page.</p>
+    <p>Byte-pair encoding starts from single bytes. It counts every adjacent pair in the training text and merges the most frequent pair into a new token. It repeats on the shorter sequence until the vocabulary is big enough. The ordered list of merges is the tokenizer: to encode new text, apply the merges in the order they were learned. Production tokenizers first split the text with a regular expression, so a merge never joins the end of one word to the start of the next.</p>
+    <p>Newer encodings have bigger vocabularies: about 200,000 tokens for o200k_base, 100,000 for cl100k_base and 50,000 for p50k_base and r50k_base. The same text usually takes fewer tokens as the vocabulary grows. The gain is often largest for non-English text.</p>
+    <p>The vocabularies work on bytes, not characters. One character can take up to four UTF-8 bytes, so a rare character can be cut across several tokens. A dashed outline marks a token that holds only part of a character. Its bytes make sense only next to its neighbours.</p>
+    <p>Strings such as <code>&lt;|endoftext|&gt;</code> are special tokens in the real libraries, which raise an error when one appears in user text. Here that check is off, so the string splits like any other text.</p>
+    <p>Train BPE is a small implementation written for this lab. It starts from the UTF-8 bytes (ids 0 to 255), breaks ties by the smallest pair of ids, and stops when no pair occurs twice. Real vocabularies are trained on far more text and with the regular-expression pre-split.</p>
+  </Fragment>
 </Lab>
+
+<script>
+  import { init } from '../../labs/tokenizer/main';
+  init();
+</script>
+
+<style>
+  .tk-intro { margin-top: calc(-1 * var(--s4)); margin-bottom: var(--s4); }
+  .tk-lab { display: grid; gap: var(--s4); }
+  .tk-lab > .seg { justify-self: start; }
+  .tk-view { display: grid; gap: var(--s4); }
+
+  /* ---------- controls ---------- */
+  .tk-controls { display: flex; flex-wrap: wrap; align-items: end; gap: var(--s3) var(--s8); }
+  .tk-enc { flex: 0 1 300px; min-width: min(100%, 220px); }
+  .tk-toggles { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s5); align-items: center; min-height: 36px; }
+  .tk-in textarea { font-family: var(--font-mono); font-size: 0.9375rem; min-height: 220px; tab-size: 4; }
+  .tk-samples { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s3); }
+  .tk-samples .chip { font-family: var(--font-ui); }
+
+  /* ---------- stats ---------- */
+  .tk-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s4); padding-bottom: var(--s4); border-bottom: 1px solid var(--rule); }
+  .tk-stats > div { display: grid; gap: 2px; align-content: start; }
+  .tk-stats dt { font-size: 0.75rem; color: var(--ink-3); line-height: 1.3; }
+  .tk-stats dd { margin: 0; font-family: var(--font-mono); font-size: 1.5rem; line-height: 1.2; font-weight: 500; }
+  .tk-stats dd.key { color: var(--accent); }
+
+  .tk-status { margin: 0 0 var(--s3); color: var(--ink-3); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+  .tk-status[hidden] { display: none; }
+  .tk-out[aria-busy="true"] .tk-chips { opacity: 0.4; }
+  .tk-overflow { margin-top: var(--s2); }
+
+  /* ---------- token chips (built by script) ---------- */
+  .tk-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 2px; min-height: 2.5rem; }
+  .tk-scroll { max-height: min(60vh, 440px); overflow: auto; align-content: flex-start; padding: 2px; margin: -2px; }
+  .tk-lab :global(.tk) {
+    --tint: var(--c1);
+    display: inline-flex; flex-direction: column; align-items: flex-start; gap: 1px;
+    padding: 1px 4px; border: 1px solid transparent; border-radius: 4px;
+    background: color-mix(in srgb, var(--tint) 26%, var(--surface));
+    color: var(--ink);
+    font: 400 0.9375rem/1.45 var(--font-mono);
+    white-space: pre;
+    cursor: default;
+  }
+  .tk-lab :global(.tk[data-c="1"]) { --tint: var(--c2); }
+  .tk-lab :global(.tk[data-c="2"]) { --tint: var(--c3); }
+  .tk-lab :global(.tk[data-c="3"]) { --tint: var(--c4); }
+  .tk-lab :global(.tk[data-c="4"]) { --tint: var(--c5); }
+  .tk-lab :global(.tk[data-c="5"]) { --tint: var(--c6); }
+  .tk-lab :global(.tk:hover) { border-color: var(--ink-2); }
+  .tk-lab :global(.tk:focus-visible) { outline-offset: 1px; border-color: var(--ink); }
+  .tk-lab :global(.tk .t) { display: block; min-width: 0.6em; min-height: 1.45em; }
+  .tk-lab :global(.tk .i), .tk-lab :global(.tk .b) { display: none; font-size: 0.6875rem; line-height: 1.3; color: var(--ink-2); }
+  .tk-chips.show-ids :global(.tk .i), .tk-chips.show-bytes :global(.tk .b) { display: block; }
+  .tk-lab :global(.tk.partial) { border-style: dashed; border-color: var(--ink-2); }
+  .tk-lab :global(li.br) { flex: 0 0 100%; height: 0; }
+
+  .tk-readout { margin-top: var(--s3); min-height: 3.5em; padding: var(--s2) var(--s3); background: var(--sunken); border-radius: var(--r-control); color: var(--ink-2); display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s4); }
+  .tk-lab :global(.tk-readout .k) { color: var(--ink-3); }
+  .tk-lab :global(.tk-readout b) { font-family: var(--font-mono); font-weight: 500; color: var(--ink); overflow-wrap: anywhere; white-space: pre-wrap; }
+  .tk-lab :global(.tk-readout .note) { flex-basis: 100%; }
+  .tk-lab :global(.tk-readout .partial-tag) { background: transparent; border: 1px dashed var(--ink-2); }
+  .tk-out .fig, .tk-compare .fig, .bpe-fig .fig { margin-top: var(--s3); }
+
+  /* ---------- compare strip ---------- */
+  .cmp { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+  .tk-lab :global(.cmp-row) { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0, 1fr) 4.5rem; align-items: center; gap: var(--s3); min-height: 32px; }
+  .tk-lab :global(.cmp-name) { display: grid; line-height: 1.25; }
+  .tk-lab :global(.cmp-name b) { font-family: var(--font-mono); font-weight: 500; font-size: 0.875rem; overflow-wrap: anywhere; }
+  .tk-lab :global(.cmp-name span) { font-size: 0.75rem; color: var(--ink-3); }
+  .tk-lab :global(.cmp-track) { display: block; height: 14px; background: var(--sunken); border-radius: 4px; overflow: hidden; }
+  .tk-lab :global(.cmp-track i) { display: block; height: 100%; background: var(--ink-3); border-radius: 4px; transition: width var(--t-med) var(--ease); }
+  .tk-lab :global(.cmp-row.current .cmp-track i) { background: var(--accent); }
+  .tk-lab :global(.cmp-row.current .cmp-name b) { color: var(--accent); }
+  .tk-lab :global(.cmp-n) { text-align: right; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .tk-lab :global(.cmp-load) { display: flex; }
+
+  /* ---------- Train BPE ---------- */
+  .bpe-slider { margin-top: var(--s4); }
+  .bpe-actions { margin-top: var(--s4); gap: var(--s2); }
+  .bpe-status { margin-top: var(--s3); color: var(--ink-2); min-height: 3em; }
+  .bpe-chips { gap: 4px 3px; }
+  .tk-lab :global(.bpe-chips .tk .i) { display: block; }
+  .tk-lab :global(.tk.raw) { --tint: var(--ink-3); }
+  .tk-lab :global(.bpe-chips .tk[data-c="4"]) { --tint: var(--c6); }
+  .tk-lab :global(.tk.fresh) { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); border-color: var(--accent); }
+  .tk-lab :global(.tk.pending) { box-shadow: inset 0 -3px 0 var(--ink); }
+  .bpe-metrics { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); gap: var(--s6); align-items: start; margin-top: var(--s4); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+  .bpe-stats { grid-template-columns: minmax(0, 1fr); gap: var(--s4); margin: 0; padding: 0; border-bottom: 0; }
+  .bpe-fig { margin: 0; min-width: 0; }
+  .tk-lab :global(.bpe-svg) { width: 100%; max-width: 420px; height: auto; display: block; overflow: visible; }
+  .tk-lab :global(.bpe-svg .grid) { stroke: var(--rule); stroke-width: 1; }
+  .tk-lab :global(.bpe-svg .tick) { fill: var(--ink-3); font: 10px var(--font-mono); }
+  .tk-lab :global(.bpe-svg .solid) { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .tk-lab :global(.bpe-svg .ghost) { fill: none; stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 3 4; }
+  .tk-lab :global(.bpe-svg .now) { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+
+  .bpe-table td, .bpe-table th { padding-inline: var(--s2); }
+  .bpe-table th.rank, .tk-lab :global(.bpe-table td.rank) { text-align: left; width: 2.5rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+  .tk-lab :global(.bpe-table .pair) { white-space: nowrap; }
+  .tk-lab :global(.pc) { display: inline-flex; align-items: baseline; gap: 3px; padding: 0 6px; background: var(--sunken); border-radius: 4px; font-family: var(--font-mono); white-space: pre; }
+  .tk-lab :global(.pc sub) { font-size: 0.625rem; color: var(--ink-3); }
+  .tk-lab :global(.pc.res) { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
+  .tk-lab :global(.bpe-table tr.chosen td) { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+  .tk-lab :global(.bpe-table tr.chosen td:first-child) { box-shadow: inset 3px 0 0 var(--accent); }
+  .tk-lab :global(.tag.next) { background: var(--accent); color: var(--accent-ink); }
+  .bpe-note { margin-top: var(--s3); }
+
+  .bpe-merges { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; display: grid; gap: 2px; font-family: var(--font-mono); font-size: 0.875rem; }
+  .tk-lab :global(.bpe-merges li) { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr) auto; align-items: baseline; gap: var(--s2); padding: 5px var(--s2); border-radius: 6px; }
+  .tk-lab :global(.bpe-merges li.latest) { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .tk-lab :global(.bpe-merges .mid), .tk-lab :global(.bpe-merges .cnt) { color: var(--ink-3); }
+  .tk-lab :global(.bpe-merges .eq) { overflow-wrap: anywhere; }
+
+  .bpe-encoded { margin-top: var(--s4); }
+  #bpe-encode-in { font-family: var(--font-mono); }
+  #bpe-encode-meta { margin-top: var(--s3); }
+
+  @media (max-width: 560px) {
+    .tk-lab :global(.cmp-row) { grid-template-columns: minmax(0, 1fr) 3.5rem; grid-template-areas: 'name n' 'bar bar'; row-gap: var(--s1); }
+    .tk-lab :global(.cmp-row .cmp-name) { grid-area: name; }
+    .tk-lab :global(.cmp-row .cmp-n) { grid-area: n; }
+    .tk-lab :global(.cmp-row .cmp-track), .tk-lab :global(.cmp-row .cmp-load) { grid-area: bar; }
+    .tk-stats dd { font-size: 1.25rem; }
+    .bpe-metrics { grid-template-columns: minmax(0, 1fr); }
+    .bpe-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>
