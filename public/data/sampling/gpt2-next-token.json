@@ -1,0 +1,1604 @@
+{
+ "meta": {
+  "model": "GPT-2 small",
+  "checkpoint": "gpt2",
+  "vocab_size": 50257,
+  "kept": 50,
+  "script": "scripts/sampling-gpt2.py",
+  "generated": "2026-12-02",
+  "versions": {
+   "torch": "2.15.0",
+   "transformers": "5.25.0"
+  },
+  "method": "Plain prompt, no <|endoftext|> prepended. Logits of the last position, float64 after the forward pass. `logsumexp` is over the full vocabulary. `top50_mass` is the share of the full softmax held by the kept tokens."
+ },
+ "prompts": [
+  {
+   "text": "The capital of France is",
+   "prompt_tokens": [
+    "The",
+    " capital",
+    " of",
+    " France",
+    " is"
+   ],
+   "logsumexp": -97.7798,
+   "top50_mass": 0.5495,
+   "top": [
+    {
+     "id": 262,
+     "token": " the",
+     "logit": -100.2498
+    },
+    {
+     "id": 783,
+     "token": " now",
+     "logit": -100.8175
+    },
+    {
+     "id": 257,
+     "token": " a",
+     "logit": -100.8555
+    },
+    {
+     "id": 4881,
+     "token": " France",
+     "logit": -101.2102
+    },
+    {
+     "id": 6342,
+     "token": " Paris",
+     "logit": -101.2142
+    },
+    {
+     "id": 287,
+     "token": " in",
+     "logit": -101.4052
+    },
+    {
+     "id": 635,
+     "token": " also",
+     "logit": -101.414
+    },
+    {
+     "id": 407,
+     "token": " not",
+     "logit": -101.5167
+    },
+    {
+     "id": 1363,
+     "token": " home",
+     "logit": -101.5371
+    },
+    {
+     "id": 991,
+     "token": " still",
+     "logit": -101.9463
+    },
+    {
+     "id": 739,
+     "token": " under",
+     "logit": -102.0309
+    },
+    {
+     "id": 5140,
+     "token": " located",
+     "logit": -102.0528
+    },
+    {
+     "id": 319,
+     "token": " on",
+     "logit": -102.0933
+    },
+    {
+     "id": 530,
+     "token": " one",
+     "logit": -102.2632
+    },
+    {
+     "id": 1900,
+     "token": " known",
+     "logit": -102.4446
+    },
+    {
+     "id": 379,
+     "token": " at",
+     "logit": -102.5221
+    },
+    {
+     "id": 281,
+     "token": " an",
+     "logit": -102.6133
+    },
+    {
+     "id": 852,
+     "token": " being",
+     "logit": -102.659
+    },
+    {
+     "id": 1541,
+     "token": " already",
+     "logit": -102.7744
+    },
+    {
+     "id": 284,
+     "token": " to",
+     "logit": -103.1358
+    },
+    {
+     "id": 645,
+     "token": " no",
+     "logit": -103.1732
+    },
+    {
+     "id": 3058,
+     "token": " currently",
+     "logit": -103.2745
+    },
+    {
+     "id": 655,
+     "token": " just",
+     "logit": -103.2796
+    },
+    {
+     "id": 1290,
+     "token": " far",
+     "logit": -103.2941
+    },
+    {
+     "id": 1690,
+     "token": " often",
+     "logit": -103.3017
+    },
+    {
+     "id": 22765,
+     "token": " situated",
+     "logit": -103.3391
+    },
+    {
+     "id": 546,
+     "token": " about",
+     "logit": -103.361
+    },
+    {
+     "id": 523,
+     "token": " so",
+     "logit": -103.3828
+    },
+    {
+     "id": 45996,
+     "token": " Marse",
+     "logit": -103.3836
+    },
+    {
+     "id": 11,
+     "token": ",",
+     "logit": -103.4022
+    },
+    {
+     "id": 3706,
+     "token": " named",
+     "logit": -103.4574
+    },
+    {
+     "id": 691,
+     "token": " only",
+     "logit": -103.4881
+    },
+    {
+     "id": 810,
+     "token": " where",
+     "logit": -103.5164
+    },
+    {
+     "id": 900,
+     "token": " set",
+     "logit": -103.5671
+    },
+    {
+     "id": 4141,
+     "token": " French",
+     "logit": -103.5683
+    },
+    {
+     "id": 3170,
+     "token": " built",
+     "logit": -103.6543
+    },
+    {
+     "id": 10598,
+     "token": " Rome",
+     "logit": -103.6712
+    },
+    {
+     "id": 326,
+     "token": " that",
+     "logit": -103.6715
+    },
+    {
+     "id": 636,
+     "token": " part",
+     "logit": -103.685
+    },
+    {
+     "id": 1912,
+     "token": " based",
+     "logit": -103.7093
+    },
+    {
+     "id": 663,
+     "token": " its",
+     "logit": -103.7556
+    },
+    {
+     "id": 8879,
+     "token": " ruled",
+     "logit": -103.7752
+    },
+    {
+     "id": 7272,
+     "token": " heavily",
+     "logit": -103.7836
+    },
+    {
+     "id": 531,
+     "token": " said",
+     "logit": -103.8184
+    },
+    {
+     "id": 366,
+     "token": " \"",
+     "logit": -103.8486
+    },
+    {
+     "id": 3177,
+     "token": " considered",
+     "logit": -103.8504
+    },
+    {
+     "id": 9648,
+     "token": " struggling",
+     "logit": -103.8599
+    },
+    {
+     "id": 1969,
+     "token": " close",
+     "logit": -103.9121
+    },
+    {
+     "id": 3576,
+     "token": " London",
+     "logit": -103.9371
+    },
+    {
+     "id": 11191,
+     "token": " surrounded",
+     "logit": -103.9512
+    }
+   ]
+  },
+  {
+   "text": "Once upon a time",
+   "prompt_tokens": [
+    "Once",
+    " upon",
+    " a",
+    " time"
+   ],
+   "logsumexp": -49.6144,
+   "top50_mass": 0.844,
+   "top": [
+    {
+     "id": 11,
+     "token": ",",
+     "logit": -50.4657
+    },
+    {
+     "id": 262,
+     "token": " the",
+     "logit": -52.3541
+    },
+    {
+     "id": 314,
+     "token": " I",
+     "logit": -52.8173
+    },
+    {
+     "id": 339,
+     "token": " he",
+     "logit": -52.9147
+    },
+    {
+     "id": 612,
+     "token": " there",
+     "logit": -53.1402
+    },
+    {
+     "id": 287,
+     "token": " in",
+     "logit": -53.2051
+    },
+    {
+     "id": 340,
+     "token": " it",
+     "logit": -53.3704
+    },
+    {
+     "id": 618,
+     "token": " when",
+     "logit": -53.3932
+    },
+    {
+     "id": 286,
+     "token": " of",
+     "logit": -53.3996
+    },
+    {
+     "id": 484,
+     "token": " they",
+     "logit": -53.6617
+    },
+    {
+     "id": 257,
+     "token": " a",
+     "logit": -53.755
+    },
+    {
+     "id": 356,
+     "token": " we",
+     "logit": -54.0427
+    },
+    {
+     "id": 673,
+     "token": " she",
+     "logit": -54.2207
+    },
+    {
+     "id": 345,
+     "token": " you",
+     "logit": -54.2279
+    },
+    {
+     "id": 428,
+     "token": " this",
+     "logit": -54.4874
+    },
+    {
+     "id": 357,
+     "token": " (",
+     "logit": -54.8254
+    },
+    {
+     "id": 290,
+     "token": " and",
+     "logit": -54.9462
+    },
+    {
+     "id": 393,
+     "token": " or",
+     "logit": -55.0029
+    },
+    {
+     "id": 465,
+     "token": " his",
+     "logit": -55.0257
+    },
+    {
+     "id": 326,
+     "token": " that",
+     "logit": -55.0378
+    },
+    {
+     "id": 616,
+     "token": " my",
+     "logit": -55.1679
+    },
+    {
+     "id": 884,
+     "token": " such",
+     "logit": -55.2507
+    },
+    {
+     "id": 777,
+     "token": " these",
+     "logit": -55.4031
+    },
+    {
+     "id": 13,
+     "token": ".",
+     "logit": -55.4288
+    },
+    {
+     "id": 281,
+     "token": " an",
+     "logit": -55.5862
+    },
+    {
+     "id": 1141,
+     "token": " during",
+     "logit": -55.6494
+    },
+    {
+     "id": 617,
+     "token": " some",
+     "logit": -55.6497
+    },
+    {
+     "id": 661,
+     "token": " people",
+     "logit": -55.6523
+    },
+    {
+     "id": 534,
+     "token": " your",
+     "logit": -55.9166
+    },
+    {
+     "id": 867,
+     "token": " many",
+     "logit": -55.9365
+    },
+    {
+     "id": 198,
+     "token": "\n",
+     "logit": -55.9531
+    },
+    {
+     "id": 477,
+     "token": " all",
+     "logit": -55.9726
+    },
+    {
+     "id": 2130,
+     "token": " someone",
+     "logit": -56.0369
+    },
+    {
+     "id": 588,
+     "token": " like",
+     "logit": -56.0421
+    },
+    {
+     "id": 883,
+     "token": " those",
+     "logit": -56.0693
+    },
+    {
+     "id": 530,
+     "token": " one",
+     "logit": -56.1614
+    },
+    {
+     "id": 674,
+     "token": " our",
+     "logit": -56.1856
+    },
+    {
+     "id": 379,
+     "token": " at",
+     "logit": -56.1975
+    },
+    {
+     "id": 878,
+     "token": " before",
+     "logit": -56.208
+    },
+    {
+     "id": 706,
+     "token": " after",
+     "logit": -56.3031
+    },
+    {
+     "id": 329,
+     "token": " for",
+     "logit": -56.3293
+    },
+    {
+     "id": 373,
+     "token": " was",
+     "logit": -56.3823
+    },
+    {
+     "id": 960,
+     "token": "—",
+     "logit": -56.4062
+    },
+    {
+     "id": 607,
+     "token": " her",
+     "logit": -56.4565
+    },
+    {
+     "id": 12,
+     "token": "-",
+     "logit": -56.4768
+    },
+    {
+     "id": 645,
+     "token": " no",
+     "logit": -56.5321
+    },
+    {
+     "id": 284,
+     "token": " to",
+     "logit": -56.5518
+    },
+    {
+     "id": 511,
+     "token": " their",
+     "logit": -56.5598
+    },
+    {
+     "id": 663,
+     "token": " its",
+     "logit": -56.5667
+    },
+    {
+     "id": 355,
+     "token": " as",
+     "logit": -56.5749
+    }
+   ]
+  },
+  {
+   "text": "def fibonacci(n):",
+   "prompt_tokens": [
+    "def",
+    " fib",
+    "on",
+    "acci",
+    "(",
+    "n",
+    "):"
+   ],
+   "logsumexp": -84.4631,
+   "top50_mass": 0.6431,
+   "top": [
+    {
+     "id": 198,
+     "token": "\n",
+     "logit": -85.872
+    },
+    {
+     "id": 1441,
+     "token": " return",
+     "logit": -87.3889
+    },
+    {
+     "id": 1303,
+     "token": " #",
+     "logit": -87.5592
+    },
+    {
+     "id": 329,
+     "token": " for",
+     "logit": -87.7053
+    },
+    {
+     "id": 299,
+     "token": " n",
+     "logit": -88.0776
+    },
+    {
+     "id": 357,
+     "token": " (",
+     "logit": -88.4443
+    },
+    {
+     "id": 611,
+     "token": " if",
+     "logit": -88.4504
+    },
+    {
+     "id": 277,
+     "token": " f",
+     "logit": -88.8995
+    },
+    {
+     "id": 2124,
+     "token": " x",
+     "logit": -89.094
+    },
+    {
+     "id": 12900,
+     "token": " fib",
+     "logit": -89.1348
+    },
+    {
+     "id": 2644,
+     "token": " ...",
+     "logit": -89.1719
+    },
+    {
+     "id": 685,
+     "token": " [",
+     "logit": -89.2615
+    },
+    {
+     "id": 1271,
+     "token": " number",
+     "logit": -89.3978
+    },
+    {
+     "id": 493,
+     "token": " int",
+     "logit": -89.4004
+    },
+    {
+     "id": 3601,
+     "token": " print",
+     "logit": -89.4231
+    },
+    {
+     "id": 257,
+     "token": " a",
+     "logit": -89.4466
+    },
+    {
+     "id": 269,
+     "token": " c",
+     "logit": -89.534
+    },
+    {
+     "id": 532,
+     "token": " -",
+     "logit": -89.5983
+    },
+    {
+     "id": 1312,
+     "token": " i",
+     "logit": -89.6572
+    },
+    {
+     "id": 705,
+     "token": " '",
+     "logit": -89.7227
+    },
+    {
+     "id": 352,
+     "token": " 1",
+     "logit": -89.783
+    },
+    {
+     "id": 2116,
+     "token": " self",
+     "logit": -89.8239
+    },
+    {
+     "id": 275,
+     "token": " b",
+     "logit": -89.8544
+    },
+    {
+     "id": 997,
+     "token": " num",
+     "logit": -89.8757
+    },
+    {
+     "id": 317,
+     "token": " A",
+     "logit": -89.8921
+    },
+    {
+     "id": 37227,
+     "token": " \"\"\"",
+     "logit": -89.9
+    },
+    {
+     "id": 3467,
+     "token": " \\",
+     "logit": -89.906
+    },
+    {
+     "id": 256,
+     "token": " t",
+     "logit": -89.9243
+    },
+    {
+     "id": 262,
+     "token": " the",
+     "logit": -89.9805
+    },
+    {
+     "id": 2160,
+     "token": " sum",
+     "logit": -90.0079
+    },
+    {
+     "id": 1343,
+     "token": " +",
+     "logit": -90.073
+    },
+    {
+     "id": 657,
+     "token": " 0",
+     "logit": -90.0856
+    },
+    {
+     "id": 628,
+     "token": "\n\n",
+     "logit": -90.1048
+    },
+    {
+     "id": 422,
+     "token": " from",
+     "logit": -90.1436
+    },
+    {
+     "id": 1391,
+     "token": " {",
+     "logit": -90.2059
+    },
+    {
+     "id": 930,
+     "token": " |",
+     "logit": -90.2216
+    },
+    {
+     "id": 290,
+     "token": " and",
+     "logit": -90.2844
+    },
+    {
+     "id": 1114,
+     "token": " For",
+     "logit": -90.398
+    },
+    {
+     "id": 383,
+     "token": " The",
+     "logit": -90.4548
+    },
+    {
+     "id": 285,
+     "token": " m",
+     "logit": -90.4821
+    },
+    {
+     "id": 334,
+     "token": " u",
+     "logit": -90.4894
+    },
+    {
+     "id": 1635,
+     "token": " *",
+     "logit": -90.5126
+    },
+    {
+     "id": 279,
+     "token": " p",
+     "logit": -90.5263
+    },
+    {
+     "id": 374,
+     "token": " r",
+     "logit": -90.5442
+    },
+    {
+     "id": 12178,
+     "token": " float",
+     "logit": -90.5486
+    },
+    {
+     "id": 1309,
+     "token": " let",
+     "logit": -90.5969
+    },
+    {
+     "id": 796,
+     "token": " =",
+     "logit": -90.5996
+    },
+    {
+     "id": 825,
+     "token": " def",
+     "logit": -90.6172
+    },
+    {
+     "id": 8229,
+     "token": " Return",
+     "logit": -90.6271
+    },
+    {
+     "id": 362,
+     "token": " 2",
+     "logit": -90.6373
+    }
+   ]
+  },
+  {
+   "text": "I love eating",
+   "prompt_tokens": [
+    "I",
+    " love",
+    " eating"
+   ],
+   "logsumexp": -98.3872,
+   "top50_mass": 0.5298,
+   "top": [
+    {
+     "id": 11,
+     "token": ",",
+     "logit": -101.1327
+    },
+    {
+     "id": 290,
+     "token": " and",
+     "logit": -101.2081
+    },
+    {
+     "id": 13,
+     "token": ".",
+     "logit": -101.4071
+    },
+    {
+     "id": 257,
+     "token": " a",
+     "logit": -102.2988
+    },
+    {
+     "id": 262,
+     "token": " the",
+     "logit": -102.3025
+    },
+    {
+     "id": 340,
+     "token": " it",
+     "logit": -102.3514
+    },
+    {
+     "id": 428,
+     "token": " this",
+     "logit": -102.5266
+    },
+    {
+     "id": 616,
+     "token": " my",
+     "logit": -102.6373
+    },
+    {
+     "id": 2057,
+     "token": " food",
+     "logit": -102.6493
+    },
+    {
+     "id": 287,
+     "token": " in",
+     "logit": -102.7205
+    },
+    {
+     "id": 379,
+     "token": " at",
+     "logit": -102.7244
+    },
+    {
+     "id": 6174,
+     "token": " meat",
+     "logit": -102.8073
+    },
+    {
+     "id": 503,
+     "token": " out",
+     "logit": -102.8263
+    },
+    {
+     "id": 351,
+     "token": " with",
+     "logit": -102.8295
+    },
+    {
+     "id": 326,
+     "token": " that",
+     "logit": -103.0456
+    },
+    {
+     "id": 777,
+     "token": " these",
+     "logit": -103.1115
+    },
+    {
+     "id": 523,
+     "token": " so",
+     "logit": -103.1219
+    },
+    {
+     "id": 477,
+     "token": " all",
+     "logit": -103.1351
+    },
+    {
+     "id": 994,
+     "token": " here",
+     "logit": -103.2131
+    },
+    {
+     "id": 553,
+     "token": ",\"",
+     "logit": -103.3118
+    },
+    {
+     "id": 14256,
+     "token": " pizza",
+     "logit": -103.3132
+    },
+    {
+     "id": 5448,
+     "token": " healthy",
+     "logit": -103.3174
+    },
+    {
+     "id": 526,
+     "token": ".\"",
+     "logit": -103.3343
+    },
+    {
+     "id": 588,
+     "token": " like",
+     "logit": -103.4876
+    },
+    {
+     "id": 319,
+     "token": " on",
+     "logit": -103.5115
+    },
+    {
+     "id": 9015,
+     "token": " chicken",
+     "logit": -103.5629
+    },
+    {
+     "id": 534,
+     "token": " your",
+     "logit": -103.5693
+    },
+    {
+     "id": 606,
+     "token": " them",
+     "logit": -103.6063
+    },
+    {
+     "id": 1103,
+     "token": " real",
+     "logit": -103.6219
+    },
+    {
+     "id": 922,
+     "token": " good",
+     "logit": -103.6623
+    },
+    {
+     "id": 510,
+     "token": " up",
+     "logit": -103.685
+    },
+    {
+     "id": 1243,
+     "token": " things",
+     "logit": -103.7044
+    },
+    {
+     "id": 284,
+     "token": " to",
+     "logit": -103.7082
+    },
+    {
+     "id": 8246,
+     "token": " raw",
+     "logit": -103.7202
+    },
+    {
+     "id": 10469,
+     "token": " organic",
+     "logit": -103.7635
+    },
+    {
+     "id": 422,
+     "token": " from",
+     "logit": -103.7654
+    },
+    {
+     "id": 44058,
+     "token": " tacos",
+     "logit": -103.8332
+    },
+    {
+     "id": 883,
+     "token": " those",
+     "logit": -103.8549
+    },
+    {
+     "id": 475,
+     "token": " but",
+     "logit": -103.8966
+    },
+    {
+     "id": 0,
+     "token": "!",
+     "logit": -103.9182
+    },
+    {
+     "id": 26880,
+     "token": " spicy",
+     "logit": -103.9345
+    },
+    {
+     "id": 517,
+     "token": " more",
+     "logit": -103.9385
+    },
+    {
+     "id": 11311,
+     "token": " chocolate",
+     "logit": -103.9885
+    },
+    {
+     "id": 1165,
+     "token": " too",
+     "logit": -104.0184
+    },
+    {
+     "id": 617,
+     "token": " some",
+     "logit": -104.0347
+    },
+    {
+     "id": 826,
+     "token": " right",
+     "logit": -104.0545
+    },
+    {
+     "id": 36324,
+     "token": " sushi",
+     "logit": -104.061
+    },
+    {
+     "id": 329,
+     "token": " for",
+     "logit": -104.1253
+    },
+    {
+     "id": 47668,
+     "token": " salads",
+     "logit": -104.1365
+    },
+    {
+     "id": 355,
+     "token": " as",
+     "logit": -104.1753
+    }
+   ]
+  },
+  {
+   "text": "The meaning of life is",
+   "prompt_tokens": [
+    "The",
+    " meaning",
+    " of",
+    " life",
+    " is"
+   ],
+   "logsumexp": -92.4994,
+   "top50_mass": 0.5949,
+   "top": [
+    {
+     "id": 407,
+     "token": " not",
+     "logit": -94.7176
+    },
+    {
+     "id": 284,
+     "token": " to",
+     "logit": -94.9894
+    },
+    {
+     "id": 262,
+     "token": " the",
+     "logit": -95.4698
+    },
+    {
+     "id": 326,
+     "token": " that",
+     "logit": -95.5309
+    },
+    {
+     "id": 257,
+     "token": " a",
+     "logit": -95.7289
+    },
+    {
+     "id": 287,
+     "token": " in",
+     "logit": -96.4461
+    },
+    {
+     "id": 530,
+     "token": " one",
+     "logit": -96.9273
+    },
+    {
+     "id": 11,
+     "token": ",",
+     "logit": -97.0439
+    },
+    {
+     "id": 644,
+     "token": " what",
+     "logit": -97.09
+    },
+    {
+     "id": 1464,
+     "token": " always",
+     "logit": -97.1143
+    },
+    {
+     "id": 1204,
+     "token": " life",
+     "logit": -97.1386
+    },
+    {
+     "id": 5295,
+     "token": " determined",
+     "logit": -97.2138
+    },
+    {
+     "id": 281,
+     "token": " an",
+     "logit": -97.2433
+    },
+    {
+     "id": 845,
+     "token": " very",
+     "logit": -97.2619
+    },
+    {
+     "id": 1223,
+     "token": " something",
+     "logit": -97.3247
+    },
+    {
+     "id": 15851,
+     "token": " eternal",
+     "logit": -97.3484
+    },
+    {
+     "id": 1180,
+     "token": " different",
+     "logit": -97.4106
+    },
+    {
+     "id": 5447,
+     "token": " defined",
+     "logit": -97.4334
+    },
+    {
+     "id": 635,
+     "token": " also",
+     "logit": -97.4996
+    },
+    {
+     "id": 517,
+     "token": " more",
+     "logit": -97.5876
+    },
+    {
+     "id": 523,
+     "token": " so",
+     "logit": -97.5922
+    },
+    {
+     "id": 674,
+     "token": " our",
+     "logit": -97.6173
+    },
+    {
+     "id": 1690,
+     "token": " often",
+     "logit": -97.6515
+    },
+    {
+     "id": 355,
+     "token": " as",
+     "logit": -97.6787
+    },
+    {
+     "id": 546,
+     "token": " about",
+     "logit": -97.6836
+    },
+    {
+     "id": 286,
+     "token": " of",
+     "logit": -97.6866
+    },
+    {
+     "id": 1239,
+     "token": " never",
+     "logit": -97.7055
+    },
+    {
+     "id": 8627,
+     "token": " uncertain",
+     "logit": -97.7209
+    },
+    {
+     "id": 2829,
+     "token": " simple",
+     "logit": -97.7639
+    },
+    {
+     "id": 691,
+     "token": " only",
+     "logit": -97.8643
+    },
+    {
+     "id": 588,
+     "token": " like",
+     "logit": -97.8884
+    },
+    {
+     "id": 379,
+     "token": " at",
+     "logit": -97.9325
+    },
+    {
+     "id": 663,
+     "token": " its",
+     "logit": -98.0058
+    },
+    {
+     "id": 5609,
+     "token": " changing",
+     "logit": -98.0284
+    },
+    {
+     "id": 477,
+     "token": " all",
+     "logit": -98.0302
+    },
+    {
+     "id": 991,
+     "token": " still",
+     "logit": -98.0811
+    },
+    {
+     "id": 1598,
+     "token": " clear",
+     "logit": -98.0889
+    },
+    {
+     "id": 1912,
+     "token": " based",
+     "logit": -98.0931
+    },
+    {
+     "id": 329,
+     "token": " for",
+     "logit": -98.136
+    },
+    {
+     "id": 1107,
+     "token": " really",
+     "logit": -98.1407
+    },
+    {
+     "id": 428,
+     "token": " this",
+     "logit": -98.1495
+    },
+    {
+     "id": 1918,
+     "token": " death",
+     "logit": -98.2157
+    },
+    {
+     "id": 1290,
+     "token": " far",
+     "logit": -98.251
+    },
+    {
+     "id": 645,
+     "token": " no",
+     "logit": -98.3484
+    },
+    {
+     "id": 6165,
+     "token": " ultimately",
+     "logit": -98.4373
+    },
+    {
+     "id": 1593,
+     "token": " important",
+     "logit": -98.4555
+    },
+    {
+     "id": 852,
+     "token": " being",
+     "logit": -98.4639
+    },
+    {
+     "id": 2116,
+     "token": " self",
+     "logit": -98.4799
+    },
+    {
+     "id": 2147,
+     "token": " nothing",
+     "logit": -98.4808
+    },
+    {
+     "id": 2391,
+     "token": " simply",
+     "logit": -98.4906
+    }
+   ]
+  },
+  {
+   "text": "Roses are red, violets are",
+   "prompt_tokens": [
+    "R",
+    "oses",
+    " are",
+    " red",
+    ",",
+    " v",
+    "io",
+    "lets",
+    " are"
+   ],
+   "logsumexp": -89.2908,
+   "top50_mass": 0.9139,
+   "top": [
+    {
+     "id": 4077,
+     "token": " green",
+     "logit": -90.7093
+    },
+    {
+     "id": 4171,
+     "token": " blue",
+     "logit": -90.8492
+    },
+    {
+     "id": 2330,
+     "token": " white",
+     "logit": -91.6463
+    },
+    {
+     "id": 7872,
+     "token": " yellow",
+     "logit": -91.6518
+    },
+    {
+     "id": 2042,
+     "token": " black",
+     "logit": -92.2544
+    },
+    {
+     "id": 14032,
+     "token": " purple",
+     "logit": -92.6166
+    },
+    {
+     "id": 10912,
+     "token": " orange",
+     "logit": -92.6815
+    },
+    {
+     "id": 11398,
+     "token": " pink",
+     "logit": -92.8172
+    },
+    {
+     "id": 7586,
+     "token": " brown",
+     "logit": -93.0224
+    },
+    {
+     "id": 13791,
+     "token": " grey",
+     "logit": -93.3764
+    },
+    {
+     "id": 12768,
+     "token": " gray",
+     "logit": -93.6397
+    },
+    {
+     "id": 2266,
+     "token": " red",
+     "logit": -93.705
+    },
+    {
+     "id": 3869,
+     "token": " gold",
+     "logit": -94.1626
+    },
+    {
+     "id": 3223,
+     "token": " dark",
+     "logit": -94.4805
+    },
+    {
+     "id": 45725,
+     "token": " violet",
+     "logit": -94.7939
+    },
+    {
+     "id": 1657,
+     "token": " light",
+     "logit": -94.8807
+    },
+    {
+     "id": 8465,
+     "token": " silver",
+     "logit": -95.1881
+    },
+    {
+     "id": 6016,
+     "token": " bright",
+     "logit": -95.2163
+    },
+    {
+     "id": 407,
+     "token": " not",
+     "logit": -95.386
+    },
+    {
+     "id": 14005,
+     "token": " pale",
+     "logit": -95.4056
+    },
+    {
+     "id": 19450,
+     "token": " olive",
+     "logit": -95.7474
+    },
+    {
+     "id": 1598,
+     "token": " clear",
+     "logit": -95.8674
+    },
+    {
+     "id": 14688,
+     "token": " redd",
+     "logit": -95.9154
+    },
+    {
+     "id": 10861,
+     "token": " golden",
+     "logit": -95.9196
+    },
+    {
+     "id": 698,
+     "token": " bl",
+     "logit": -95.9932
+    },
+    {
+     "id": 257,
+     "token": " a",
+     "logit": -96.1011
+    },
+    {
+     "id": 16396,
+     "token": " colored",
+     "logit": -96.1344
+    },
+    {
+     "id": 36818,
+     "token": " cyan",
+     "logit": -96.1746
+    },
+    {
+     "id": 8566,
+     "token": " cream",
+     "logit": -96.2004
+    },
+    {
+     "id": 2835,
+     "token": " round",
+     "logit": -96.2744
+    },
+    {
+     "id": 1402,
+     "token": " small",
+     "logit": -96.36
+    },
+    {
+     "id": 49807,
+     "token": " striped",
+     "logit": -96.4491
+    },
+    {
+     "id": 1308,
+     "token": " pur",
+     "logit": -96.4749
+    },
+    {
+     "id": 37327,
+     "token": " swollen",
+     "logit": -96.5256
+    },
+    {
+     "id": 517,
+     "token": " more",
+     "logit": -96.5628
+    },
+    {
+     "id": 22441,
+     "token": " shiny",
+     "logit": -96.5647
+    },
+    {
+     "id": 6228,
+     "token": " flat",
+     "logit": -96.5729
+    },
+    {
+     "id": 845,
+     "token": " very",
+     "logit": -96.6351
+    },
+    {
+     "id": 36505,
+     "token": " amber",
+     "logit": -96.6379
+    },
+    {
+     "id": 7209,
+     "token": " smooth",
+     "logit": -96.639
+    },
+    {
+     "id": 2769,
+     "token": " deep",
+     "logit": -96.6628
+    },
+    {
+     "id": 262,
+     "token": " the",
+     "logit": -96.6735
+    },
+    {
+     "id": 14871,
+     "token": " lighter",
+     "logit": -96.6743
+    },
+    {
+     "id": 5017,
+     "token": " covered",
+     "logit": -96.7202
+    },
+    {
+     "id": 1336,
+     "token": " full",
+     "logit": -96.7362
+    },
+    {
+     "id": 18646,
+     "token": " darker",
+     "logit": -96.766
+    },
+    {
+     "id": 5814,
+     "token": " warm",
+     "logit": -96.8247
+    },
+    {
+     "id": 287,
+     "token": " in",
+     "logit": -96.8405
+    },
+    {
+     "id": 38745,
+     "token": " dotted",
+     "logit": -96.8789
+    },
+    {
+     "id": 573,
+     "token": " te",
+     "logit": -96.8836
+    }
+   ]
+  }
+ ]
+}
