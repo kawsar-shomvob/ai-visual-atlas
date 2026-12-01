@@ -1,0 +1,27 @@
+{
+  "name": "ai-visual-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An index of 16 visual AI and ML explainers, plus original interactive labs.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "vitest run",
+    "links": "node scripts/check-links.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/ibm-plex-sans": "^5.2.0",
+    "@fontsource-variable/newsreader": "^5.2.0",
+    "@fontsource/ibm-plex-mono": "^5.2.0",
+    "astro": "~5.18.2",
+    "gpt-tokenizer": "^4.1.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "~0.9.4",
+    "typescript": "~5.9.3",
+    "vitest": "~3.2.7"
+  }
+}

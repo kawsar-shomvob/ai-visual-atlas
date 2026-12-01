@@ -1,0 +1,60 @@
+---
+import Base from './Base.astro';
+import { labBySlug } from '../data/labs';
+import { sourceBySlug } from '../data/sources';
+
+interface Props { slug: string }
+const { slug } = Astro.props;
+const lab = labBySlug(slug);
+if (!lab) throw new Error(`Unknown lab: ${slug}. Add it to src/data/labs.ts.`);
+const inspired = lab.inspiredBy.map((s) => sourceBySlug(s)).filter((s): s is NonNullable<typeof s> => Boolean(s));
+---
+<Base title={lab.title} description={lab.tagline} active="labs">
+  <div class="wrap lab-page">
+    <nav class="crumbs small muted" aria-label="Breadcrumb">
+      <a href="/labs/">Labs</a> <span aria-hidden="true">/</span> <span>{lab.title}</span>
+    </nav>
+    <header class="lab-head">
+      <h1>{lab.title}</h1>
+      <p class="lede">{lab.tagline}</p>
+    </header>
+
+    <div class="lab-body"><slot /></div>
+
+    <section class="lab-notes" aria-labelledby="notes-h">
+      <h2 id="notes-h">How it works</h2>
+      <div class="notes-body stack"><slot name="notes" /></div>
+    </section>
+
+    <aside class="lab-credit" aria-labelledby="deeper-h">
+      <h2 id="deeper-h">Go deeper</h2>
+      <p class="muted">This lab is original code that teaches the same ideas. The originals go further.</p>
+      <ul class="credit-list">
+        {inspired.map((s) => (
+          <li>
+            <a href={`/sources/${s.slug}/`}>{s.name}</a>
+            <span class="muted small"> · {s.by}</span>
+            <a class="small ext" href={s.url} target="_blank" rel="noopener">Open original ↗</a>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  </div>
+</Base>
+
+<style>
+  .lab-page { padding-block: var(--s8) var(--s16); }
+  .crumbs { display: flex; gap: var(--s2); margin-bottom: var(--s6); }
+  .crumbs a { color: var(--ink-3); }
+  .lab-head { display: grid; gap: var(--s3); margin-bottom: var(--s8); max-width: 62ch; }
+  .lab-head h1 { font-size: clamp(2.25rem, 4.4vw, 3.25rem); }
+  .lab-body { margin-bottom: var(--s16); }
+  .lab-notes, .lab-credit { border-top: 1px solid var(--rule); padding-top: var(--s8); margin-top: var(--s8); max-width: 72ch; }
+  .lab-notes h2, .lab-credit h2 { font-size: 1.5rem; margin-bottom: var(--s4); }
+  .notes-body :global(p), .notes-body :global(li) { color: var(--ink-2); }
+  .notes-body :global(ul), .notes-body :global(ol) { padding-left: var(--s5); margin: 0; }
+  .notes-body :global(li + li) { margin-top: var(--s2); }
+  .credit-list { list-style: none; padding: 0; margin: var(--s4) 0 0; display: grid; gap: var(--s3); }
+  .credit-list li { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s3); }
+  .ext { margin-left: auto; color: var(--ink-3); }
+</style>

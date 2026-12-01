@@ -1,0 +1,39 @@
+---
+interface Props { active?: 'home' | 'library' | 'paths' | 'labs' | 'about' }
+const { active } = Astro.props;
+const links = [
+  { href: '/library/', label: 'Library', key: 'library' },
+  { href: '/paths/', label: 'Paths', key: 'paths' },
+  { href: '/labs/', label: 'Labs', key: 'labs' },
+  { href: '/about/', label: 'About', key: 'about' },
+];
+---
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/" aria-label="AI Visual Atlas, home">
+      <svg viewBox="0 0 20 20" aria-hidden="true">
+        <g fill="currentColor">
+          <circle cx="3.5" cy="3.5" r="1.7" /><circle cx="10" cy="3.5" r="1.7" /><circle cx="16.5" cy="3.5" r="1.7" />
+          <circle cx="3.5" cy="10" r="1.7" /><circle cx="10" cy="10" r="1.7" style="fill: var(--accent)" /><circle cx="16.5" cy="10" r="1.7" />
+          <circle cx="3.5" cy="16.5" r="1.7" /><circle cx="10" cy="16.5" r="1.7" /><circle cx="16.5" cy="16.5" r="1.7" />
+        </g>
+      </svg>
+      <span>AI Visual Atlas</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      {links.map((l) => <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <div class="header-tools">
+      <button class="btn quiet sm" type="button" data-palette-open aria-label="Search the atlas" hidden>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="m10.5 10.5 3 3" /></svg>
+        <span>Search</span> <kbd>/</kbd>
+      </button>
+      <button class="btn quiet icon" type="button" data-theme-toggle aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="8" cy="8" r="3.2" /><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M3.4 12.6l1.1-1.1M11.5 4.5l1.1-1.1" /></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<nav class="nav-mobile" aria-label="Main (mobile)">
+  {links.map((l) => <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>)}
+</nav>
