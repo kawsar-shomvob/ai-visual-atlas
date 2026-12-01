@@ -201,9 +201,10 @@ import Lab from '../../layouts/Lab.astro';
   .smp-result b, .smp-result .mono { color: var(--ink); font-weight: 500; }
   .smp-result mark { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 -2px 0 var(--accent); padding: 0 4px; border-radius: 4px; font-family: var(--font-mono); }
   .smp-hist { display: grid; gap: 2px; }
-  .smp-hh, .smp-hr { display: grid; grid-template-columns: minmax(72px, 112px) minmax(0, 1fr) 56px 56px; gap: var(--s3); align-items: center; }
+  .smp-hh, .smp-hr { display: grid; grid-template-columns: minmax(72px, 112px) minmax(0, 1fr) 56px 56px 56px; gap: var(--s3); align-items: center; }
   .smp-hh { font-size: 0.75rem; color: var(--ink-3); padding-bottom: var(--s1); border-bottom: 1px solid var(--rule); }
   .smp-hh span:nth-child(n+3) { text-align: right; }
+  .smp-cnt { color: var(--ink-3); }
   .smp-hr { min-height: 26px; font-size: 0.8125rem; }
   .smp-hr .mono { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .smp-hr.is-pick .mono { color: var(--accent); font-weight: 500; }
@@ -231,6 +232,7 @@ import Lab from '../../layouts/Lab.astro';
     .smp-table[data-view="3"] [data-stage]:not([data-stage="3"]),
     .smp-table[data-view="4"] [data-stage]:not([data-stage="4"]) { display: none; }
     .smp-hh, .smp-hr { grid-template-columns: minmax(60px, 84px) minmax(0, 1fr) 44px 44px; gap: var(--s2); }
+    .smp-cnt { display: none; }
     .smp-seed { margin-left: 0; }
   }
 </style>

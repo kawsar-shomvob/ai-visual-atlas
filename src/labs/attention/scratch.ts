@@ -332,7 +332,9 @@ export function initScratch(): void {
         vmax: maxAbs(sc),
         focus: s.focus,
         corner: 'query \u2193 key \u2192',
-      }) + `<p class="fig"><b>Fig. 3</b> Scores. Largest magnitude ${fmt(maxAbs(sc), 2)}${s.scale ? '' : ', with no scaling'}</p>`,
+      }) +
+        `<p class="fig"><b>Fig. 3</b> Scores. Largest magnitude ${fmt(maxAbs(sc), 2)}${s.scale ? '' : ', with no scaling'}</p>` +
+        workedCell(tokens, h.Q, h.K, h.raw, sc, s.focus, s.dk, s.scale),
     );
 
     const key = `${tokens.join('\u0001')}|${s.seed}|${s.causal}`;
@@ -498,3 +500,18 @@ function chartHTML(curve: SaturationPoint[], dk: number): string {
   );
 }
 
+
+/** One cell of the score matrix written out: the focused query against the key it scores highest. */
+function workedCell(tokens: string[], Q: Matrix, K: Matrix, raw: Matrix, scores: Matrix, i: number, dk: number, scale: boolean): string {
+  const row = scores[i];
+  let j = 0;
+  for (let c = 1; c < row.length; c++) if (row[c] > row[j]) j = c;
+  const terms = Q[i].map((q, c) => `(${fmt(q, 2)} ${times} ${fmt(K[j][c], 2)})`);
+  const shown = terms.slice(0, 4).join(' + ');
+  const more = terms.length > 4 ? ` + \u2026 ${terms.length - 4} more terms` : '';
+  const div = scale ? `, then \u00f7 \u221a${dk} = <b>${fmt(row[j], 2)}</b>` : '';
+  return (
+    `<p class="atl-worked"><b>One cell by hand.</b> Query <span class="mono">${tokenHTML(tokens[i])}</span> against key <span class="mono">${tokenHTML(tokens[j])}</span>, its highest score. ` +
+    `<span class="mono">q \u00b7 k = ${shown}${more} = ${scale ? fmt(raw[i][j], 2) : `<b>${fmt(raw[i][j], 2)}</b>`}${div}</span></p>`
+  );
+}

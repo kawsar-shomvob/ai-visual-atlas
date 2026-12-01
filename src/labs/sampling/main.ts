@@ -407,16 +407,16 @@ function start(data: SamplingData): void {
       rows +=
         `<div class="smp-hr${i === pick ? ' is-pick' : ''}"><span class="mono">${tokHTML(tokens[i])}</span>` +
         `<span class="smp-track" aria-hidden="true"><i style="--w:${(freq(i) / scale).toFixed(4)}"></i><b style="--t:${(final[i] / scale).toFixed(4)}"></b></span>` +
-        `<span class="smp-hn">${total > 0 ? `<b>${freq(i).toFixed(3)}</b>` : '\u2013'}</span><span class="smp-hn">${fmtP(final[i])}</span></div>`;
+        `<span class="smp-hn smp-cnt">${total > 0 ? counts[i].toLocaleString('en-US') : '\u2013'}</span><span class="smp-hn">${total > 0 ? `<b>${freq(i).toFixed(3)}</b>` : '\u2013'}</span><span class="smp-hn">${fmtP(final[i])}</span></div>`;
     }
     if (restIdx.length > 0) {
       const pRest = restIdx.reduce((a, i) => a + final[i], 0);
       const cRest = restIdx.reduce((a, i) => a + counts[i], 0);
-      rows += `<div class="smp-hr"><span class="mono muted">+ ${restIdx.length} more</span><span></span><span class="smp-hn">${total > 0 ? `<b>${(cRest / total).toFixed(3)}</b>` : '\u2013'}</span><span class="smp-hn">${fmtP(pRest)}</span></div>`;
+      rows += `<div class="smp-hr"><span class="mono muted">+ ${restIdx.length} more</span><span></span><span class="smp-hn smp-cnt">${total > 0 ? cRest.toLocaleString('en-US') : '\u2013'}</span><span class="smp-hn">${total > 0 ? `<b>${(cRest / total).toFixed(3)}</b>` : '\u2013'}</span><span class="smp-hn">${fmtP(pRest)}</span></div>`;
     }
     el.hist.innerHTML =
       `<div class="smp-hist" role="group" aria-label="Observed sample frequency against probability for each kept token">` +
-      `<div class="smp-hh"><span>Token</span><span>Samples drawn: ${total.toLocaleString('en-US')}</span><span>Freq.</span><span>p</span></div>${rows}</div>` +
+      `<div class="smp-hh"><span>Token</span><span>Samples drawn: ${total.toLocaleString('en-US')}</span><span class="smp-cnt">Count</span><span>Freq.</span><span>p</span></div>${rows}</div>` +
       `<p class="fig"><b>Fig. 2</b> Sample frequencies against the probabilities after all settings</p>` +
       `<div class="smp-key"><span><i class="k-bar"></i>observed frequency</span><span><i class="k-tick"></i>probability</span></div>`;
 
