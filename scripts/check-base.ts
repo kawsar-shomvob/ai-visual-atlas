@@ -33,7 +33,8 @@ let checked = 0;
 for (const file of files.filter((f) => f.endsWith('.html'))) {
   const html = readFileSync(file, 'utf8');
   const page = '/' + relative(dist, file);
-  for (const m of html.matchAll(/\b(?:href|src|action|poster)="(\/[^"]*)"/g)) {
+  // Match real attributes only: a leading space rules out data-*-src and similar names.
+  for (const m of html.matchAll(/\s(?:href|src|action|poster)="(\/[^"]*)"/g)) {
     const u = m[1];
     if (u.startsWith('//')) continue; // protocol-relative: an external host
     checked++;
