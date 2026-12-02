@@ -5,12 +5,22 @@ interface Item { k: 'lab' | 'path' | 'source' | 'resource'; t: string; s: string
 
 const KIND_LABEL: Record<Item['k'], string> = { lab: 'Lab', path: 'Path', source: 'Source', resource: 'Lesson' };
 let items: Item[] | null = null;
+let loading: Promise<Item[]> | null = null;
 
-async function load(): Promise<Item[]> {
-  if (items) return items;
-  const res = await fetch(url('/search-index.json'));
-  items = (await res.json()) as Item[];
-  return items;
+/** One download, shared by every caller. A failed download can be retried on the next keystroke. */
+function load(): Promise<Item[]> {
+  if (items) return Promise.resolve(items);
+  loading ??= fetch(url('/search-index.json'))
+    .then((res) => {
+      if (!res.ok) throw new Error(`search index: HTTP ${res.status}`);
+      return res.json() as Promise<Item[]>;
+    })
+    .then((json) => (items = json))
+    .catch((e) => {
+      loading = null;
+      throw e;
+    });
+  return loading;
 }
 
 function score(it: Item, terms: string[]): number {
@@ -48,6 +58,7 @@ export function initPalette() {
   const list = dlg.querySelector<HTMLUListElement>('.pal-list')!;
   let shown: Item[] = [];
   let active = 0;
+  let seq = 0; // newest search wins: a slow, older one must not overwrite it
 
   function paint() {
     list.replaceChildren(
@@ -83,8 +94,27 @@ export function initPalette() {
     list.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }
 
+  /** Show one message row in place of the results. */
+  function note(text: string) {
+    shown = [];
+    const li = document.createElement('li');
+    li.className = 'none';
+    li.textContent = text;
+    list.replaceChildren(li);
+    input.setAttribute('aria-activedescendant', '');
+  }
+
   async function search() {
-    const all = await load();
+    const mine = ++seq;
+    if (!items) note('Loading search…');
+    let all: Item[];
+    try {
+      all = await load();
+    } catch {
+      if (mine === seq) note('Search could not load. Check your connection and try again.');
+      return;
+    }
+    if (mine !== seq) return;
     const terms = input.value.toLowerCase().split(/\s+/).filter(Boolean);
     if (!terms.length) {
       shown = [...all.filter((i) => i.k === 'lab').slice(0, 5), ...all.filter((i) => i.k === 'path').slice(0, 3)];
