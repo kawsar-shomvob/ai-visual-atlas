@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from './Base.astro';
 import { labBySlug } from '../data/labs';
 import { sourceBySlug } from '../data/sources';
@@ -12,7 +13,7 @@ const inspired = lab.inspiredBy.map((s) => sourceBySlug(s)).filter((s): s is Non
 <Base title={lab.title} description={lab.tagline} active="labs">
   <div class="wrap lab-page">
     <nav class="crumbs small muted" aria-label="Breadcrumb">
-      <a href="/labs/">Labs</a> <span aria-hidden="true">/</span> <span>{lab.title}</span>
+      <a href={url('/labs/')}>Labs</a> <span aria-hidden="true">/</span> <span>{lab.title}</span>
     </nav>
     <header class="lab-head">
       <h1>{lab.title}</h1>
@@ -32,7 +33,7 @@ const inspired = lab.inspiredBy.map((s) => sourceBySlug(s)).filter((s): s is Non
       <ul class="credit-list">
         {inspired.map((s) => (
           <li>
-            <a href={`/sources/${s.slug}/`}>{s.name}</a>
+            <a href={url(`/sources/${s.slug}/`)}>{s.name}</a>
             <span class="muted small"> · {s.by}</span>
             <a class="small ext" href={s.url} target="_blank" rel="noopener">Open original ↗</a>
           </li>

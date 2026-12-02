@@ -1,4 +1,5 @@
 // Next-token sampling lab: DOM code. The maths is in logic.ts.
+import { url } from '../../lib/url';
 import {
   argmax,
   entropyBits,
@@ -13,7 +14,7 @@ import {
   type SamplingData,
 } from './logic';
 
-const DATA_URL = '/data/sampling/gpt2-next-token.json';
+const DATA_URL = url('/data/sampling/gpt2-next-token.json');
 const MAX_CHIPS = 40;
 const HIST_ROWS = 12;
 

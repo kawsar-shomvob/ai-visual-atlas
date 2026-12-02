@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { sources } from '../data/sources';
 import { resourcesOf } from '../data/resources';
 import { topics } from '../data/topics';
@@ -13,7 +14,7 @@ import { topics } from '../data/topics';
   <ol class="rows">
     {sources.map((s) => (
       <li>
-        <a class="tr" href={`/sources/${s.slug}/`}>
+        <a class="tr" href={url(`/sources/${s.slug}/`)}>
           <span class="plate num" aria-hidden="true">{String(s.n).padStart(2, '0')}</span>
           <span class="name">
             <strong>{s.name}</strong>

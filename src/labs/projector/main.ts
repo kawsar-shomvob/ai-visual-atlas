@@ -1,4 +1,5 @@
 // Embedding projector: the controller. Owns the state and wires data, maths and plot together.
+import { url } from '../../lib/url';
 import { DataError, MAX_POINTS, buildCustomDataset, categoriesOf, decodeDataset, styleOfCategory, type Categories, type Dataset } from './data';
 import { Tsne, mulberry32, nearestNeighbours, pca, gaussian, type Metric, type Neighbour, type Pca } from './logic';
 import { ScatterPlot } from './plot';
@@ -8,9 +9,9 @@ type MethodId = 'pca' | 'tsne';
 type DatasetId = 'iris' | 'digits' | 'words' | 'custom';
 
 const FILES: Record<Exclude<DatasetId, 'custom'>, string> = {
-  iris: '/data/projector/iris.json',
-  digits: '/data/projector/digits.json',
-  words: '/data/projector/words.json',
+  iris: url('/data/projector/iris.json'),
+  digits: url('/data/projector/digits.json'),
+  words: url('/data/projector/words.json'),
 };
 const NEIGHBOURS = 10;
 const TSNE_FIRST_LIMIT = 1000;

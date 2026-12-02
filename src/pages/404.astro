@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 ---
 <Base title="Page not found" description="This page does not exist.">
@@ -7,8 +8,8 @@ import Base from '../layouts/Base.astro';
     <h1>This page is not in the atlas</h1>
     <p class="lede">The link may be old, or the page may have moved.</p>
     <div class="row">
-      <a class="btn primary" href="/library/">Browse the library</a>
-      <a class="btn quiet" href="/">Home</a>
+      <a class="btn primary" href={url('/library/')}>Browse the library</a>
+      <a class="btn quiet" href={url('/')}>Home</a>
     </div>
   </div>
 </Base>

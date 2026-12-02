@@ -10,7 +10,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "test": "vitest run",
-    "links": "vite-node scripts/check-links.ts"
+    "links": "vite-node scripts/check-links.ts",
+    "check:base": "vite-node scripts/check-base.ts"
   },
   "dependencies": {
     "@fontsource-variable/ibm-plex-sans": "^5.2.0",

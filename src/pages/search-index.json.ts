@@ -1,3 +1,4 @@
+import { url } from '../lib/url';
 import type { APIRoute } from 'astro';
 import { resources } from '../data/resources';
 import { sources, sourceBySlug } from '../data/sources';
@@ -8,9 +9,9 @@ import { formatLabel } from '../lib/format';
 /** Compact search index for the command palette. Fields: k kind, t title, s summary, u url, x extra, e external. */
 export const GET: APIRoute = () => {
   const items = [
-    ...labs.map((l) => ({ k: 'lab', t: l.title, s: l.tagline, u: `/labs/${l.slug}/`, x: 'Lab', e: 0 })),
-    ...paths.map((p) => ({ k: 'path', t: p.title, s: p.pitch, u: `/paths/${p.slug}/`, x: `Path · ${p.steps.length} steps`, e: 0 })),
-    ...sources.map((s) => ({ k: 'source', t: s.name, s: s.blurb, u: `/sources/${s.slug}/`, x: `Source ${String(s.n).padStart(2, '0')} · ${s.by}`, e: 0 })),
+    ...labs.map((l) => ({ k: 'lab', t: l.title, s: l.tagline, u: url(`/labs/${l.slug}/`), x: 'Lab', e: 0 })),
+    ...paths.map((p) => ({ k: 'path', t: p.title, s: p.pitch, u: url(`/paths/${p.slug}/`), x: `Path · ${p.steps.length} steps`, e: 0 })),
+    ...sources.map((s) => ({ k: 'source', t: s.name, s: s.blurb, u: url(`/sources/${s.slug}/`), x: `Source ${String(s.n).padStart(2, '0')} · ${s.by}`, e: 0 })),
     ...resources.map((r) => ({
       k: 'resource',
       t: r.title,

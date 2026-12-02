@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { paths } from '../../data/paths';
 import { resourceById } from '../../data/resources';
@@ -15,7 +16,7 @@ const steps = p.steps.map((s, i) => {
   const key = s.ref.slice(2);
   if (s.ref.startsWith('l:')) {
     const lab = labBySlug(key)!;
-    return { i: i + 1, id: `lab:${key}`, kind: 'Lab', title: lab.title, href: `/labs/${key}/`, external: false, note: s.note, minutes: 0, source: null as string | null, youtube: undefined as string | undefined, isLab: true };
+    return { i: i + 1, id: `lab:${key}`, kind: 'Lab', title: lab.title, href: url(`/labs/${key}/`), external: false, note: s.note, minutes: 0, source: null as string | null, youtube: undefined as string | undefined, isLab: true };
   }
   const r = resourceById.get(key)!;
   return { i: i + 1, id: r.id, kind: formatLabel(r.format), title: r.title, href: r.url, external: true, note: s.note, minutes: r.minutes ?? 0, source: sourceBySlug(r.source)?.name ?? null, youtube: r.youtube, isLab: false };
@@ -24,7 +25,7 @@ const total = steps.reduce((a, s) => a + s.minutes, 0);
 ---
 <Base title={p.title} description={p.pitch} active="paths">
   <div class="wrap page">
-    <p class="back small"><a href="/paths/">← All paths</a></p>
+    <p class="back small"><a href={url('/paths/')}>← All paths</a></p>
     <header class="head">
       <h1>{p.title}</h1>
       <p class="lede">{p.pitch}</p>
@@ -63,8 +64,8 @@ const total = steps.reduce((a, s) => a + s.minutes, 0);
     </ol>
 
     <nav class="pager" aria-label="Neighbouring paths">
-      {prev ? <a href={`/paths/${prev.slug}/`}><span class="small muted">← Previous path</span><span>{prev.title}</span></a> : <span></span>}
-      {next ? <a class="r" href={`/paths/${next.slug}/`}><span class="small muted">Next path →</span><span>{next.title}</span></a> : <span></span>}
+      {prev ? <a href={url(`/paths/${prev.slug}/`)}><span class="small muted">← Previous path</span><span>{prev.title}</span></a> : <span></span>}
+      {next ? <a class="r" href={url(`/paths/${next.slug}/`)}><span class="small muted">Next path →</span><span>{next.title}</span></a> : <span></span>}
     </nav>
   </div>
 </Base>

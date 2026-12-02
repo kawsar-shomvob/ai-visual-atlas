@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { labs } from '../../data/labs';
 import { sourceBySlug } from '../../data/sources';
@@ -24,7 +25,7 @@ for (const l of labs) {
         const Tag = ok ? 'a' : 'div';
         return (
           <li>
-            <Tag class={`lab${ok ? '' : ' soon'}`} {...(ok ? { href: `/labs/${l.slug}/` } : {})}>
+            <Tag class={`lab${ok ? '' : ' soon'}`} {...(ok ? { href: url(`/labs/${l.slug}/`) } : {})}>
               <span class="n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
               <span class="t">
                 <strong>{l.title}{!ok && <span class="tag soon-tag">Soon</span>}</strong>

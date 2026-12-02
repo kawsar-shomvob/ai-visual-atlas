@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import TokenPlate from '../components/TokenPlate.astro';
 import SourcesTable from '../components/SourcesTable.astro';
@@ -22,8 +23,8 @@ const pathInfo = paths.map((p, i) => {
       <h1>Learn how AI works by looking at it</h1>
       <p class="lede">One index of the best visual guides to AI and machine learning, listed lesson by lesson. {labs.length} hands-on labs let you try the ideas in this tab.</p>
       <div class="row">
-        <a class="btn primary" href="/library/">Browse the library</a>
-        <a class="btn quiet" href="/paths/">Start with a path →</a>
+        <a class="btn primary" href={url('/library/')}>Browse the library</a>
+        <a class="btn quiet" href={url('/paths/')}>Start with a path →</a>
       </div>
     </div>
     <TokenPlate />
@@ -37,7 +38,7 @@ const pathInfo = paths.map((p, i) => {
     <ol class="paths">
       {pathInfo.map((p) => (
         <li>
-          <a class="path" href={`/paths/${p.slug}/`} data-path data-steps={p.ids.join(' ')}>
+          <a class="path" href={url(`/paths/${p.slug}/`)} data-path data-steps={p.ids.join(' ')}>
             <span class="n num" aria-hidden="true">{String(p.n).padStart(2, '0')}</span>
             <span class="t"><strong>{p.title}</strong><span class="muted">{p.pitch}</span></span>
             <span class="m small muted num">
@@ -53,7 +54,7 @@ const pathInfo = paths.map((p, i) => {
   <section class="section wrap" aria-labelledby="sources-h">
     <div class="section-head">
       <h2 id="sources-h">The {sources.length} sources</h2>
-      <a class="small" href="/sources/">Open the full list</a>
+      <a class="small" href={url('/sources/')}>Open the full list</a>
     </div>
     <SourcesTable />
   </section>
@@ -66,7 +67,7 @@ const pathInfo = paths.map((p, i) => {
     <ul class="labs">
       {labs.map((l) => (
         <li>
-          <a href={`/labs/${l.slug}/`}>
+          <a href={url(`/labs/${l.slug}/`)}>
             <strong>{l.title}</strong>
             <span class="muted">{l.tagline}</span>
           </a>

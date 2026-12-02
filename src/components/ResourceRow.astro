@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import type { Resource } from '../data/types';
 import { sourceBySlug } from '../data/sources';
 import { formatLabel, formatMinutes, levelLabel, searchText } from '../lib/format';
@@ -29,7 +30,7 @@ const src = sourceBySlug(r.source)!;
       {r.minutes && <span class="num">{r.format === 'video' ? '' : '~'}{formatMinutes(r.minutes)}</span>}
       <span>{levelLabel(r.level)}</span>
       {r.group && <span>{r.group}</span>}
-      {showSource && <a href={`/sources/${src.slug}/`}>{src.name}</a>}
+      {showSource && <a href={url(`/sources/${src.slug}/`)}>{src.name}</a>}
     </p>
     {r.parts && r.parts.length > 0 && (
       <details class="parts">

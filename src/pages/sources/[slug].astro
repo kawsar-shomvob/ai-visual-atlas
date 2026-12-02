@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import ResourceRow from '../../components/ResourceRow.astro';
 import { sources, sourceNotes } from '../../data/sources';
@@ -28,7 +29,7 @@ const plate = String(s.n).padStart(2, '0');
 ---
 <Base title={s.name} description={`${s.blurb} ${items.length} resources indexed.`} active="library">
   <div class="wrap src">
-    <p class="back small"><a href="/sources/">← All 16 sources</a></p>
+    <p class="back small"><a href={url('/sources/')}>← All 16 sources</a></p>
 
     <header class="head">
       <p class="eyebrow"><span class="plate num">{plate}</span> / 16</p>
@@ -53,7 +54,7 @@ const plate = String(s.n).padStart(2, '0');
 
     <dl class="facts">
       <div><dt>What you learn</dt><dd>{s.covers}</dd></div>
-      <div><dt>Topics</dt><dd class="tags">{s.topics.map((t) => <a class="tag" href={`/library/?topic=${t}`}>{topics[t].label}</a>)}</dd></div>
+      <div><dt>Topics</dt><dd class="tags">{s.topics.map((t) => <a class="tag" href={url(`/library/?topic=${t}`)}>{topics[t].label}</a>)}</dd></div>
       <div><dt>In this atlas</dt><dd><span class="num">{items.length}</span> {items.length === 1 ? 'resource' : 'resources'}{videoMin > 0 && <> · <span class="num">{formatMinutes(videoMin)}</span> of video</>} · {formatsHere.map((f) => formats[f]).join(', ')}</dd></div>
       {s.license && <div><dt>Licence</dt><dd>{s.license.url ? <a href={s.license.url} target="_blank" rel="noopener">{s.license.label}</a> : s.license.label} <span class="muted">({s.license.scope.toLowerCase()})</span></dd></div>}
       {note && <div><dt>Good to know</dt><dd>{note}</dd></div>}
@@ -64,7 +65,7 @@ const plate = String(s.n).padStart(2, '0');
         <h2 id="labs-h">Try it in a lab</h2>
         <ul>
           {relatedLabs.map((l) => (
-            <li><a href={`/labs/${l.slug}/`}>{l.title}</a> <span class="muted">· {l.tagline}</span></li>
+            <li><a href={url(`/labs/${l.slug}/`)}>{l.title}</a> <span class="muted">· {l.tagline}</span></li>
           ))}
         </ul>
       </section>
@@ -83,8 +84,8 @@ const plate = String(s.n).padStart(2, '0');
     </section>
 
     <nav class="pager" aria-label="Neighbouring sources">
-      {prev ? <a href={`/sources/${prev.slug}/`}><span class="small muted">← {String(prev.n).padStart(2, '0')}</span><span>{prev.name}</span></a> : <span></span>}
-      {next ? <a class="r" href={`/sources/${next.slug}/`}><span class="small muted">{String(next.n).padStart(2, '0')} →</span><span>{next.name}</span></a> : <span></span>}
+      {prev ? <a href={url(`/sources/${prev.slug}/`)}><span class="small muted">← {String(prev.n).padStart(2, '0')}</span><span>{prev.name}</span></a> : <span></span>}
+      {next ? <a class="r" href={url(`/sources/${next.slug}/`)}><span class="small muted">{String(next.n).padStart(2, '0')} →</span><span>{next.name}</span></a> : <span></span>}
     </nav>
   </div>
 </Base>

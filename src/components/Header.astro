@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 interface Props { active?: 'home' | 'library' | 'paths' | 'labs' | 'about' }
 const { active } = Astro.props;
 const links = [
@@ -10,7 +11,7 @@ const links = [
 ---
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="AI Visual Atlas, home">
+    <a class="brand" href={url('/')} aria-label="AI Visual Atlas, home">
       <svg viewBox="0 0 20 20" aria-hidden="true">
         <g fill="currentColor">
           <circle cx="3.5" cy="3.5" r="1.7" /><circle cx="10" cy="3.5" r="1.7" /><circle cx="16.5" cy="3.5" r="1.7" />
@@ -21,7 +22,7 @@ const links = [
       <span>AI Visual Atlas</span>
     </a>
     <nav class="nav" aria-label="Main">
-      {links.map((l) => <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>)}
+      {links.map((l) => <a href={url(l.href)} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>)}
     </nav>
     <div class="header-tools">
       <button class="btn quiet sm" type="button" data-palette-open aria-label="Search the atlas" hidden>
@@ -35,5 +36,5 @@ const links = [
   </div>
 </header>
 <nav class="nav-mobile" aria-label="Main (mobile)">
-  {links.map((l) => <a href={l.href} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>)}
+  {links.map((l) => <a href={url(l.href)} aria-current={active === l.key ? 'page' : undefined}>{l.label}</a>)}
 </nav>

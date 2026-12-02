@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import { sources } from '../data/sources';
 import { resources } from '../data/resources';
@@ -41,7 +42,7 @@ const nBlocked = linkReport.blocked.length;
         <tbody>
           {sources.map((s) => (
             <tr>
-              <td><a href={`/sources/${s.slug}/`}>{s.name}</a></td>
+              <td><a href={url(`/sources/${s.slug}/`)}>{s.name}</a></td>
               <td>{s.by}</td>
               <td>{s.license ? <><a href={s.license.url} target="_blank" rel="noopener">{s.license.label}</a> <span class="muted">({s.license.scope.toLowerCase()})</span></> : <span class="muted">Not stated</span>}</td>
             </tr>

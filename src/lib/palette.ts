@@ -1,3 +1,4 @@
+import { url } from './url';
 import './palette.css';
 
 interface Item { k: 'lab' | 'path' | 'source' | 'resource'; t: string; s: string; u: string; x: string; e: 0 | 1 }
@@ -7,7 +8,7 @@ let items: Item[] | null = null;
 
 async function load(): Promise<Item[]> {
   if (items) return items;
-  const res = await fetch('/search-index.json');
+  const res = await fetch(url('/search-index.json'));
   items = (await res.json()) as Item[];
   return items;
 }

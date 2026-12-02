@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import ResourceRow from '../components/ResourceRow.astro';
 import { sources } from '../data/sources';
@@ -93,7 +94,7 @@ const levels = [
             <header class="group-head">
               <span class="plate num" aria-hidden="true">{String(s.n).padStart(2, '0')}</span>
               <div>
-                <h2><a href={`/sources/${s.slug}/`}>{s.name}</a></h2>
+                <h2><a href={url(`/sources/${s.slug}/`)}>{s.name}</a></h2>
                 <p class="muted small">{s.by}</p>
               </div>
             </header>

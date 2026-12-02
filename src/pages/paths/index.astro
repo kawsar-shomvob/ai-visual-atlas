@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import { paths } from '../../data/paths';
 import { resourceById } from '../../data/resources';
@@ -20,7 +21,7 @@ const info = paths.map((p, i) => {
     <ol class="paths">
       {info.map((p) => (
         <li>
-          <a class="path" href={`/paths/${p.slug}/`} data-path data-steps={p.ids.join(' ')}>
+          <a class="path" href={url(`/paths/${p.slug}/`)} data-path data-steps={p.ids.join(' ')}>
             <span class="n num" aria-hidden="true">{String(p.n).padStart(2, '0')}</span>
             <span class="t"><strong>{p.title}</strong><span class="muted">{p.pitch}</span></span>
             <span class="m small muted num">

@@ -21,6 +21,8 @@ An index of 16 websites that explain AI and machine learning visually, broken do
 
 Every library entry links to the original. The site copies no text, images, videos or code from the sources.
 
+**Live site:** https://kawsar-shomvob.github.io/ai-visual-atlas/ (GitHub Pages, rebuilt on every push to `main`)
+
 ## Stack
 
 Astro 5 (static output), TypeScript, vanilla DOM, self-hosted fonts. No UI framework, no analytics, no runtime server.
@@ -34,6 +36,7 @@ Astro 5 (static output), TypeScript, vanilla DOM, self-hosted fonts. No UI frame
 | `npm run check` | Type check (`astro check`) |
 | `npm test` | Unit tests (Vitest): lab logic and catalog integrity |
 | `npm run links` | Request every outgoing URL and write `docs/link-report.json` |
+| `npm run check:base` | After a build with `BASE_PATH` set: fail if any link ignores the base path |
 
 ## Layout
 
@@ -57,10 +60,22 @@ Follow `docs/LAB_CONTRACT.md`. Register the lab in `src/data/labs.ts` and add it
 
 ## Deploy
 
-Vercel detects Astro and serves `dist/`. Headers and caching are in `vercel.json`.
+The site is static, and `dist/` is the whole output. It runs from the root of a domain or from a sub-path. Set `BASE_PATH` to pick the sub-path, and every link follows it through `src/lib/url.ts`.
+
+**GitHub Pages (current).** `.github/workflows/pages.yml` runs the tests, the type check and the build, checks the base path, and deploys. It runs on every push to `main`. On the GitHub Free plan, Pages needs a public repo. One-time setup: Settings, Pages, Source: GitHub Actions. The workflow reads the base path (`/ai-visual-atlas`) from the repo settings.
+
+**Vercel (optional).** Vercel detects Astro and serves `dist/` from the root. Headers and caching are in `vercel.json`.
 
 ```
 npm i -g vercel
 vercel login
 vercel --prod
+```
+
+**Preview a Pages build locally.**
+
+```
+BASE_PATH=/ai-visual-atlas npm run build
+BASE_PATH=/ai-visual-atlas npm run check:base
+npm run preview
 ```

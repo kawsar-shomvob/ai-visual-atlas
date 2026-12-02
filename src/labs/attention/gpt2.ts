@@ -1,4 +1,5 @@
 // Attention lab, "Real GPT-2 heads" mode: maps saved from a real GPT-2 small run (scripts/attention-gpt2.py).
+import { url } from '../../lib/url';
 import { decodeCausalHead, entropyBits, fmt, maxWeight, type Matrix } from './logic';
 import { esc, heatHTML, miniMapHTML, tokenHTML } from './heatmap';
 import { drawArcs, revealFocus, sentenceHTML } from './sentence';
@@ -32,7 +33,7 @@ interface Gpt2Data {
   prompts: Gpt2Prompt[];
 }
 
-const DATA_URL = '/data/attention/gpt2-heads.json';
+const DATA_URL = url('/data/attention/gpt2-heads.json');
 
 function $<T extends HTMLElement = HTMLElement>(id: string): T {
   const el = document.getElementById(id);
