@@ -1,9 +1,9 @@
 import { url } from './url';
 import './palette.css';
 
-interface Item { k: 'lab' | 'path' | 'source' | 'resource'; t: string; s: string; u: string; x: string; e: 0 | 1 }
+interface Item { k: 'lab' | 'path' | 'topic' | 'source' | 'resource'; t: string; s: string; u: string; x: string; e: 0 | 1 }
 
-const KIND_LABEL: Record<Item['k'], string> = { lab: 'Lab', path: 'Path', source: 'Source', resource: 'Lesson' };
+const KIND_LABEL: Record<Item['k'], string> = { lab: 'Lab', path: 'Path', topic: 'Topic', source: 'Source', resource: 'Lesson' };
 let items: Item[] | null = null;
 let loading: Promise<Item[]> | null = null;
 
@@ -38,7 +38,7 @@ function score(it: Item, terms: string[]): number {
     if (!sc) return 0;
     total += sc;
   }
-  return total + (it.k === 'lab' ? 1.5 : it.k === 'path' ? 1 : it.k === 'source' ? 0.8 : 0);
+  return total + (it.k === 'lab' ? 1.5 : it.k === 'topic' ? 1.2 : it.k === 'path' ? 1 : it.k === 'source' ? 0.8 : 0);
 }
 
 export function initPalette() {
@@ -49,7 +49,7 @@ export function initPalette() {
   dlg.setAttribute('aria-label', 'Search the atlas');
   dlg.innerHTML = `
     <div class="pal-box">
-      <input class="pal-input" type="search" placeholder="Search lessons, labs, paths and sources" autocomplete="off" spellcheck="false" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="pal-list" />
+      <input class="pal-input" type="search" placeholder="Search lessons, labs, paths, topics and sources" autocomplete="off" spellcheck="false" aria-label="Search" role="combobox" aria-expanded="true" aria-controls="pal-list" />
       <ul class="pal-list" id="pal-list" role="listbox" aria-label="Results"></ul>
       <p class="pal-foot"><span><kbd>↑</kbd> <kbd>↓</kbd> move</span><span><kbd>Enter</kbd> open</span><span><kbd>Esc</kbd> close</span></p>
     </div>`;

@@ -7,7 +7,9 @@ import { sources } from '../data/sources';
 import { resources, resourceById } from '../data/resources';
 import { paths } from '../data/paths';
 import { labs } from '../data/labs';
-import { formatMinutes } from '../lib/format';
+import { topics } from '../data/topics';
+import { topicPages } from '../data/topic-pages';
+import { formatMinutes, plural } from '../lib/format';
 
 const nLessons = resources.length;
 const pathInfo = paths.map((p, i) => {
@@ -49,6 +51,24 @@ const pathInfo = paths.map((p, i) => {
         </li>
       ))}
     </ol>
+  </section>
+
+  <section class="section wrap" aria-labelledby="topics-h">
+    <div class="section-head">
+      <h2 id="topics-h">Browse by topic</h2>
+      <a class="small" href={url('/topics/')}>See all topics</a>
+    </div>
+    <ul class="topics">
+      {topicPages.map((p) => (
+        <li>
+          <a href={url(`/topics/${p.id}/`)}>
+            <strong>{topics[p.id].label}</strong>
+            <span class="muted">{topics[p.id].blurb}</span>
+            <span class="small muted num">{plural(p.resources.length, 'lesson')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <section class="section wrap" aria-labelledby="sources-h">
@@ -112,15 +132,15 @@ const pathInfo = paths.map((p, i) => {
   .path strong { font-weight: 500; font-size: 1.125rem; }
   .path .m { display: grid; gap: 2px; align-content: start; text-align: right; padding-top: 3px; }
   .prog { color: var(--ink); }
-  .labs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s10); }
-  .labs a { display: grid; gap: 2px; padding: var(--s4) 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
-  .labs a:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
-  .labs strong { font-weight: 500; font-size: 1.0625rem; }
+  .labs, .topics { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s10); }
+  .labs a, .topics a { display: grid; gap: 2px; padding: var(--s4) 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+  .labs a:hover strong, .topics a:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .labs strong, .topics strong { font-weight: 500; font-size: 1.0625rem; }
   @media (max-width: 900px) {
     .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s8); padding-block: var(--s10) var(--s8); min-height: 0; }
     .copy h1 { max-width: 18ch; }
     .path { grid-template-columns: 40px minmax(0, 1fr); }
     .path .m { grid-column: 2; text-align: left; }
-    .labs { grid-template-columns: minmax(0, 1fr); }
+    .labs, .topics { grid-template-columns: minmax(0, 1fr); }
   }
 </style>

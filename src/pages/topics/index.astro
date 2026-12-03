@@ -1,0 +1,47 @@
+---
+import { url } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import { topics } from '../../data/topics';
+import { topicPages } from '../../data/topic-pages';
+import { plural } from '../../lib/format';
+
+const info = topicPages.map((p, i) => ({ ...p, n: i + 1, label: topics[p.id].label, blurb: topics[p.id].blurb }));
+---
+<Base title="Topics" description={`${topicPages.length} topics, from neural networks to serving LLMs. Each topic has its own page with every lesson, lab and path on it.`} active="topics">
+  <div class="wrap page">
+    <header class="head">
+      <h1>Topics</h1>
+      <p class="lede">Each topic has its own page. It lists every lesson on the topic, grouped by the source it comes from, with the labs and paths that cover it. Lessons open the original site.</p>
+    </header>
+    <ol class="topics">
+      {info.map((t) => (
+        <li>
+          <a class="topic" href={url(`/topics/${t.id}/`)}>
+            <span class="n num" aria-hidden="true">{String(t.n).padStart(2, '0')}</span>
+            <span class="t"><strong>{t.label}</strong><span class="muted">{t.blurb}</span></span>
+            <span class="m small muted num">
+              <span>{plural(t.resources.length, 'lesson')} from {plural(t.sources.length, 'source')}</span>
+              {(t.labs.length > 0 || t.paths.length > 0) && (
+                <span>{[t.labs.length > 0 && plural(t.labs.length, 'lab'), t.paths.length > 0 && plural(t.paths.length, 'path')].filter(Boolean).join(' · ')}</span>
+              )}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+
+<style>
+  .page { padding-block: var(--s10) var(--s8); }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s10); }
+  .topics { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
+  .topic { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 260px); gap: var(--s4); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
+  .topic:hover { background: var(--hover); }
+  .topic:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent); padding-top: 4px; }
+  .t { display: grid; gap: 2px; }
+  .t strong { font-weight: 500; font-size: 1.25rem; font-family: var(--font-display); letter-spacing: -0.01em; }
+  .m { display: grid; gap: 2px; align-content: start; text-align: right; padding-top: 4px; }
+  @media (max-width: 800px) { .topic { grid-template-columns: 40px minmax(0, 1fr); } .m { grid-column: 2; text-align: left; } }
+</style>

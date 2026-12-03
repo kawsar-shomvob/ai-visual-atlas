@@ -1,0 +1,146 @@
+---
+import { url } from '../../lib/url';
+import Base from '../../layouts/Base.astro';
+import ResourceRow from '../../components/ResourceRow.astro';
+import { topics, formats } from '../../data/topics';
+import { topicPages } from '../../data/topic-pages';
+import { formatMinutes, plural } from '../../lib/format';
+
+export function getStaticPaths() {
+  return topicPages.map((page, i) => ({ params: { slug: page.id }, props: { page, n: i + 1, prev: topicPages[i - 1], next: topicPages[i + 1] } }));
+}
+const { page, n, prev, next } = Astro.props;
+const { label, blurb } = topics[page.id];
+const plate = String(n).padStart(2, '0');
+const levelNames = ['beginner', 'intermediate', 'advanced'];
+const levels = page.levels.map((count, i) => ({ count, name: levelNames[i] })).filter((l) => l.count > 0);
+---
+<Base title={label} description={`${blurb} ${plural(page.resources.length, 'lesson')} from ${plural(page.sources.length, 'source')}.`} active="topics">
+  <div class="wrap topic">
+    <p class="back small"><a href={url('/topics/')}>← All topics</a></p>
+
+    <header class="head">
+      <p class="eyebrow"><span class="plate num">{plate}</span> / {topicPages.length}</p>
+      <h1>{label}</h1>
+      <p class="lede">{blurb}</p>
+      <div class="row actions">
+        <a class="btn quiet sm" href={url(`/library/?topic=${page.id}`)}>Filter these by format and level →</a>
+      </div>
+    </header>
+
+    <dl class="facts">
+      <div>
+        <dt>In this atlas</dt>
+        <dd>
+          <span class="num">{plural(page.resources.length, 'lesson')}</span>{page.minutes > 0 && <> · <span class="num">{formatMinutes(page.minutes)}</span> of video and reading</>} · {page.formats.map((f) => formats[f]).join(', ')}
+        </dd>
+      </div>
+      <div>
+        <dt>Levels</dt>
+        <dd class="num">{levels.map((l) => `${l.count} ${l.name}`).join(' · ')}</dd>
+      </div>
+      <div>
+        <dt>Sources</dt>
+        <dd>
+          <ul class="jump">
+            {page.sources.map(({ source: s, items }) => (
+              <li><a href={`#${s.slug}`}>{s.name}</a> <span class="muted num">{items.length}</span></li>
+            ))}
+          </ul>
+        </dd>
+      </div>
+    </dl>
+
+    {page.labs.length > 0 && (
+      <section class="rel" aria-labelledby="labs-h">
+        <h2 id="labs-h">Try it in a lab</h2>
+        <ul>
+          {page.labs.map((l) => (
+            <li><a href={url(`/labs/${l.slug}/`)}>{l.title}</a> <span class="muted">· {l.tagline}</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    {page.paths.length > 0 && (
+      <section class="rel" aria-labelledby="paths-h">
+        <h2 id="paths-h">Paths that cover this topic</h2>
+        <ul>
+          {page.paths.map(({ path: p, steps }) => (
+            <li><a href={url(`/paths/${p.slug}/`)}>{p.title}</a> <span class="muted num">· {steps} of {p.steps.length} steps are on this topic</span></li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <section class="all" aria-labelledby="all-h">
+      <h2 id="all-h">Lessons by source</h2>
+      {page.sources.map(({ source: s, items, groups }) => (
+        <section class="src" id={s.slug} aria-labelledby={`${s.slug}-h`}>
+          <header class="src-head">
+            <span class="plate num" aria-hidden="true">{String(s.n).padStart(2, '0')}</span>
+            <div class="who">
+              <h3 id={`${s.slug}-h`}><a href={url(`/sources/${s.slug}/`)}>{s.name}</a></h3>
+              <p class="muted small">{s.by} · <span class="num">{plural(items.length, 'lesson')}</span> on this topic</p>
+            </div>
+            <a class="btn sm" href={s.url} target="_blank" rel="noopener">Open original ↗</a>
+          </header>
+          {groups.map((g) => (
+            <div class="grp">
+              {g.name && <p class="grp-name">{g.name}</p>}
+              <ol class="list">
+                {g.items.map((r) => <ResourceRow r={r} playHere />)}
+              </ol>
+            </div>
+          ))}
+        </section>
+      ))}
+    </section>
+
+    <nav class="pager" aria-label="Neighbouring topics">
+      {prev ? <a href={url(`/topics/${prev.id}/`)}><span class="small muted">← Previous topic</span><span>{topics[prev.id].label}</span></a> : <span></span>}
+      {next ? <a class="r" href={url(`/topics/${next.id}/`)}><span class="small muted">Next topic →</span><span>{topics[next.id].label}</span></a> : <span></span>}
+    </nav>
+  </div>
+</Base>
+
+<script>
+  import { bindRows } from '../../lib/progress';
+  import { initEmbeds } from '../../lib/embed';
+  bindRows();
+  initEmbeds();
+</script>
+
+<style>
+  .topic { padding-block: var(--s8) var(--s8); max-width: 960px; }
+  .back { margin-bottom: var(--s8); }
+  .back a { color: var(--ink-3); }
+  .head { display: grid; gap: var(--s3); margin-bottom: var(--s8); }
+  .plate { color: var(--accent); }
+  .actions { margin-top: var(--s2); }
+  .actions .btn { margin-left: calc(var(--s3) * -1); }
+  .facts { display: grid; margin: 0 0 var(--s10); border-top: 1px solid var(--rule); }
+  .facts > div { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s4); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+  .facts dt { color: var(--ink-3); font-size: 0.875rem; }
+  .facts dd { margin: 0; }
+  .jump { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); }
+  .rel { margin-bottom: var(--s10); }
+  .rel h2, .all h2 { font-size: 1.75rem; margin-bottom: var(--s4); }
+  .rel ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--s2); }
+  .src { margin-bottom: var(--s10); scroll-margin-top: calc(56px + var(--s4)); }
+  .src-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: baseline; gap: var(--s4); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule-strong); }
+  .src-head h3 a { text-decoration: none; }
+  .src-head h3 a:hover { text-decoration: underline; }
+  .grp { margin-bottom: var(--s6); }
+  .grp-name { font-size: 0.875rem; font-weight: 500; color: var(--ink-2); padding: var(--s3) 0 var(--s1); border-bottom: 1px solid var(--rule); }
+  .list { list-style: none; margin: 0; padding: 0; }
+  .pager { display: flex; justify-content: space-between; gap: var(--s6); margin-top: var(--s12); padding-top: var(--s6); border-top: 1px solid var(--rule); }
+  .pager a { display: grid; gap: 2px; text-decoration: none; }
+  .pager a:hover span:last-child { text-decoration: underline; }
+  .pager .r { text-align: right; }
+  @media (max-width: 640px) {
+    .facts > div { grid-template-columns: minmax(0, 1fr); gap: var(--s1); }
+    .src-head { grid-template-columns: auto minmax(0, 1fr); }
+    .src-head .btn { grid-column: 2; justify-self: start; margin-top: var(--s2); }
+  }
+</style>

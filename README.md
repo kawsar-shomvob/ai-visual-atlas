@@ -3,6 +3,7 @@
 An index of 16 websites that explain AI and machine learning visually, broken down lesson by lesson, plus original interactive labs that re-create the core ideas in the browser.
 
 - **Library**: every lesson, video, tool and article from the 16 sources, with topic, format and level filters. Saved and done marks stay in your browser.
+- **Topics**: one page for each of the 10 topics. A topic page lists its lessons by source, and links the labs and paths that cover it. Each source has an "Open original" link.
 - **Paths**: ordered routes through the library and the labs.
 - **Labs**: ten pieces of original code, not copies of the sources.
 
@@ -41,8 +42,8 @@ Astro 5 (static output), TypeScript, vanilla DOM, self-hosted fonts. No UI frame
 ## Layout
 
 ```
-src/data/            sources, resources, topics, paths, labs (the catalog)
-src/pages/           routes: home, library, sources/[slug], paths/[slug], labs/*, about
+src/data/            sources, resources, topics, paths, labs (the catalog), and the data of each topic page
+src/pages/           routes: home, library, topics/[slug], sources/[slug], paths/[slug], labs/*, about
 src/labs/<slug>/     lab logic (pure, tested) and DOM code
 src/components/      ResourceRow, SourcesTable, TokenPlate, header and footer
 src/styles/          design tokens and shared component classes
@@ -53,6 +54,10 @@ scripts/             link checker and data scripts for labs
 ## Add or change a resource
 
 Edit the files in `src/data/resources/`. The build fails on a duplicate ID, an unknown source, a bad URL or an empty summary. Write summaries in your own words. Run `npm run links` after a change.
+
+## Add a topic
+
+Add the ID to `TopicId` in `src/data/types.ts`, then add its label and blurb to `topics` in `src/data/topics.ts`. The ID is the URL (`/topics/<id>/`), so use lower-case words joined by hyphens. Tag at least one resource with it. The topic page, the topics list, the home page and the search index pick it up with no other change. The tests fail if a topic has no resource.
 
 ## Add a lab
 

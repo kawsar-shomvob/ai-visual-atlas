@@ -162,6 +162,8 @@ kbd { border: 1px solid var(--rule-strong); border-bottom-width: 2px; border-rad
 .nav-mobile a { text-decoration: none; padding: var(--s1) var(--s3); border-radius: var(--r-control); color: var(--ink-2); white-space: nowrap; font-size: 0.9375rem; }
 .nav-mobile a[aria-current="page"] { background: var(--hover); color: var(--ink); }
 @media (min-width: 721px) { .nav-mobile { display: none !important; } }
+/* Five links need about 368px. Below 370px, tighten the spacing so the last link is not cut off. */
+@media (max-width: 370px) { .nav-mobile { gap: 0; } .nav-mobile a { padding-inline: var(--s2); } }
 
 /* ---------- controls ---------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--s2); min-height: 36px; padding: 0 var(--s4); border-radius: var(--r-control); border: 1px solid var(--rule-strong); background: var(--surface); color: var(--ink); text-decoration: none; cursor: pointer; font-size: 0.9375rem; line-height: 1; transition: background-color var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }

@@ -1,9 +1,10 @@
 ---
 import { url } from '../lib/url';
-interface Props { active?: 'home' | 'library' | 'paths' | 'labs' | 'about' }
+interface Props { active?: 'home' | 'library' | 'topics' | 'paths' | 'labs' | 'about' }
 const { active } = Astro.props;
 const links = [
   { href: '/library/', label: 'Library', key: 'library' },
+  { href: '/topics/', label: 'Topics', key: 'topics' },
   { href: '/paths/', label: 'Paths', key: 'paths' },
   { href: '/labs/', label: 'Labs', key: 'labs' },
   { href: '/about/', label: 'About', key: 'about' },

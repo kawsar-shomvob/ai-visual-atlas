@@ -41,6 +41,7 @@ const levels = [
                   </button>
                 ))}
               </div>
+              <a class="small topic-pages" href={url('/topics/')}>Or open a topic as its own page →</a>
             </fieldset>
 
             <fieldset class="facet">
@@ -124,6 +125,7 @@ const levels = [
   .facet { border: 0; padding: 0; margin: 0; display: grid; gap: var(--s2); }
   .facet legend { font-size: 0.8125rem; color: var(--ink-2); padding: 0; margin-bottom: var(--s2); }
   .chips { display: flex; flex-wrap: wrap; gap: var(--s2); }
+  .topic-pages { color: var(--ink-2); width: max-content; }
   .toggles { display: grid; gap: var(--s2); }
   .status { margin-bottom: var(--s2); }
   .group { margin-bottom: var(--s10); }

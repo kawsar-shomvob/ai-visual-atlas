@@ -12,6 +12,9 @@ export function formatMinutes(min?: number): string {
   return m ? `${h} h ${m} min` : `${h} h`;
 }
 
+/** "1 lab", "2 labs". Pass the plural form when adding an s is wrong. */
+export const plural = (n: number, one: string, many = `${one}s`): string => `${n} ${n === 1 ? one : many}`;
+
 /** Text used for client-side search: lowercase, one string per row. */
 export const searchText = (r: Resource, sourceName: string) =>
   [r.title, r.summary, sourceName, r.group ?? '', ...(r.parts ?? []).map((p) => p.title)].join(' ').toLowerCase();

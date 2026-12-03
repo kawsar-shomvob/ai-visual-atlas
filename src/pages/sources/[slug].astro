@@ -54,7 +54,7 @@ const plate = String(s.n).padStart(2, '0');
 
     <dl class="facts">
       <div><dt>What you learn</dt><dd>{s.covers}</dd></div>
-      <div><dt>Topics</dt><dd class="tags">{s.topics.map((t) => <a class="tag" href={url(`/library/?topic=${t}`)}>{topics[t].label}</a>)}</dd></div>
+      <div><dt>Topics</dt><dd class="tags">{s.topics.map((t) => <a class="tag" href={url(`/topics/${t}/`)}>{topics[t].label}</a>)}</dd></div>
       <div><dt>In this atlas</dt><dd><span class="num">{items.length}</span> {items.length === 1 ? 'resource' : 'resources'}{videoMin > 0 && <> · <span class="num">{formatMinutes(videoMin)}</span> of video</>} · {formatsHere.map((f) => formats[f]).join(', ')}</dd></div>
       {s.license && <div><dt>Licence</dt><dd>{s.license.url ? <a href={s.license.url} target="_blank" rel="noopener">{s.license.label}</a> : s.license.label} <span class="muted">({s.license.scope.toLowerCase()})</span></dd></div>}
       {note && <div><dt>Good to know</dt><dd>{note}</dd></div>}

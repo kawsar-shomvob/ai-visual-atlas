@@ -22,18 +22,15 @@ for (const l of labs) {
     <ol class="labs">
       {labs.map((l, i) => {
         const ok = live(l.slug);
-        const Tag = ok ? 'a' : 'div';
         return (
-          <li>
-            <Tag class={`lab${ok ? '' : ' soon'}`} {...(ok ? { href: url(`/labs/${l.slug}/`) } : {})}>
-              <span class="n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-              <span class="t">
-                <strong>{l.title}{!ok && <span class="tag soon-tag">Soon</span>}</strong>
-                <span class="muted">{l.tagline}</span>
-                <span class="from small muted">From {l.inspiredBy.map((s) => sourceBySlug(s)?.name).filter(Boolean).join(', ')}</span>
-              </span>
-              <span class="topics">{l.topics.map((t) => <span class="tag">{topics[t].label}</span>)}</span>
-            </Tag>
+          <li class={`lab${ok ? '' : ' soon'}`}>
+            <span class="n num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <span class="t">
+              <strong>{ok ? <a class="row-link" href={url(`/labs/${l.slug}/`)}>{l.title}</a> : l.title}{!ok && <span class="tag soon-tag">Soon</span>}</strong>
+              <span class="muted">{l.tagline}</span>
+              <span class="from small muted">From {l.inspiredBy.map((s) => sourceBySlug(s)?.name).filter(Boolean).join(', ')}</span>
+            </span>
+            <span class="topics">{l.topics.map((t) => <a class="tag" href={url(`/topics/${t}/`)}>{topics[t].label}</a>)}</span>
           </li>
         );
       })}
@@ -45,13 +42,18 @@ for (const l of labs) {
   .page { padding-block: var(--s10) var(--s8); }
   .head { display: grid; gap: var(--s3); margin-bottom: var(--s10); }
   .labs { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-strong); }
-  .lab { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 240px); gap: var(--s4); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); text-decoration: none; transition: background-color var(--t-fast) var(--ease); }
-  a.lab:hover { background: var(--hover); }
-  a.lab:hover strong { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .lab { position: relative; display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 240px); gap: var(--s4); padding: var(--s5) 0; border-bottom: 1px solid var(--rule); transition: background-color var(--t-fast) var(--ease); }
+  /* The whole row is one click target: the title link stretches over it. The topic tags sit above it and have their own link. */
+  .lab:not(.soon):hover { background: var(--hover); }
+  .lab:not(.soon):hover .row-link { text-decoration: underline; text-decoration-color: var(--rule-strong); text-underline-offset: 3px; }
+  .row-link { text-decoration: none; }
+  .row-link::after { content: ''; position: absolute; inset: 0; }
   .lab.soon { opacity: 0.6; }
   .n { font-family: var(--font-mono); font-size: 0.8125rem; color: var(--accent); padding-top: 4px; }
   .t { display: grid; gap: 2px; }
   .t strong { font-weight: 500; font-size: 1.25rem; font-family: var(--font-display); letter-spacing: -0.01em; display: flex; align-items: center; gap: var(--s3); }
   .topics { display: flex; flex-wrap: wrap; gap: var(--s1); align-content: start; justify-content: flex-end; padding-top: 4px; }
+  .topics a { position: relative; z-index: 1; text-decoration: none; }
+  .topics a:hover { text-decoration: underline; }
   @media (max-width: 800px) { .lab { grid-template-columns: 40px minmax(0, 1fr); } .topics { grid-column: 2; justify-content: flex-start; } }
 </style>
